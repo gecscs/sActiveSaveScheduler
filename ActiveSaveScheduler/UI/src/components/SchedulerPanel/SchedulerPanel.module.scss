@@ -72,14 +72,14 @@
     vertical-align: middle;
 }
 
-.iconButton:hover {
-    background-color: rgba(255, 255, 255, 0.12);
-}
+    .iconButton:hover {
+        background-color: rgba(255, 255, 255, 0.12);
+    }
 
-.iconButton:focus-visible {
-    outline: 1rem solid rgba(255, 255, 255, 0.45);
-    outline-offset: -1rem;
-}
+    .iconButton:focus-visible {
+        outline: 1rem solid rgba(255, 255, 255, 0.45);
+        outline-offset: -1rem;
+    }
 
 .iconGlyph {
     display: block;
@@ -131,26 +131,26 @@
     order: 1;
 }
 
-/* Preserve the same subdued button appearance as Save and Snooze. */
-.statusToggle button {
-    display: flex;
-    flex: 0 0 100%;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    min-height: 28rem;
-    padding: 4rem 12rem;
-    box-sizing: border-box;
-    border: 1rem solid rgba(190, 195, 200, 0.22);
-    border-radius: 5rem;
-    background-color: rgba(255, 255, 255, 0.055);
-    box-shadow: none;
-    color: var(--normalTextColor);
-}
+    /* Preserve the same subdued button appearance as Save and Snooze. */
+    .statusToggle button {
+        display: flex;
+        flex: 0 0 100%;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 28rem;
+        padding: 4rem 12rem;
+        box-sizing: border-box;
+        border: 1rem solid rgba(190, 195, 200, 0.22);
+        border-radius: 5rem;
+        background-color: rgba(255, 255, 255, 0.055);
+        box-shadow: none;
+        color: var(--normalTextColor);
+    }
 
-.statusToggle button:hover {
-    background-color: rgba(255, 255, 255, 0.11);
-}
+        .statusToggle button:hover {
+            background-color: rgba(255, 255, 255, 0.11);
+        }
 
 .statusButtonContent {
     display: flex;
@@ -258,6 +258,38 @@
             background-color: rgba(255, 255, 255, 0.11);
         }
 
+/* Save button content and in-progress indicator. */
+.saveButton {
+    display: flex;
+    flex: 0 0 auto;
+}
+
+.saveButtonContent {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 6rem;
+}
+
+.savingSpinner {
+    display: inline-block;
+    flex: 0 0 14rem;
+    width: 14rem;
+    height: 14rem;
+    box-sizing: border-box;
+    border: 2rem solid rgba(255, 255, 255, 0.28);
+    border-top-color: var(--normalTextColor);
+    border-radius: 50%;
+    animation: saveSpinnerRotation 0.8s linear infinite;
+}
+
+@keyframes saveSpinnerRotation {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
 .settings {
     display: flex;
     flex-direction: column;
@@ -285,6 +317,7 @@
 
 /* Warning severity */
 .warningLevel1 {
+    border-width: 2rem;
     border-color: rgba(220, 175, 75, 0.85);
 }
 
@@ -296,7 +329,13 @@
         color: rgb(235, 195, 90);
     }
 
+    .warningLevel1 .saveButton button,
+    .warningLevel1 .saveButton button:hover {
+        background-color: rgba(220, 175, 75, 0.85);
+    }
+
 .warningLevel2 {
+    border-width: 2rem;
     border-color: rgba(225, 125, 45, 0.95);
 }
 
@@ -308,7 +347,13 @@
         color: rgb(240, 145, 65);
     }
 
+    .warningLevel2 .saveButton button,
+    .warningLevel2 .saveButton button:hover {
+        background-color: rgba(225, 125, 45, 0.95);
+    }
+
 .warningLevel3 {
+    border-width: 2rem;
     border-color: rgba(220, 75, 65, 1);
     box-shadow: 0 0 12rem rgba(220, 65, 55, 0.25);
 }
@@ -319,4 +364,9 @@
 
     .warningLevel3 .elapsedValue {
         color: rgb(240, 90, 80);
+    }
+
+    .warningLevel3 .saveButton button,
+    .warningLevel3 .saveButton button:hover {
+        background-color: rgba(220, 75, 65, 1);
     }

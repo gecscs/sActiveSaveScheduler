@@ -14,7 +14,8 @@ import {
     timeUntilNextAlertSeconds$,
     warningLevel$,
     canSnooze$,
-    autoSaveActive$
+    autoSaveActive$,
+    saveInProgress$
 } from "../../bindings";
 
 import { usePanelDrag } from "./usePanelDrag";
@@ -64,6 +65,7 @@ const SchedulerPanel = () => {
     const warningLevel = useValue(warningLevel$);
     const canSnooze = useValue(canSnooze$);
     const autoSaveActive = useValue(autoSaveActive$);
+    const saveInProgress = useValue(saveInProgress$);
 
     const {
         panelRef,
@@ -251,11 +253,22 @@ const SchedulerPanel = () => {
                             </Button>
                         )}
 
-                        <Button
-                            onSelect={() => trigger(CHANNEL, "SaveNow")}
-                        >
-                            {translate(SAVE_KEY)}
-                        </Button>
+                        <div className={styles.saveButton}>
+                            <Button
+                                onSelect={() => trigger(CHANNEL, "SaveNow")}
+                            >
+                                <span className={styles.saveButtonContent}>
+                                    <span>{translate(SAVE_KEY)}</span>
+
+                                    {saveInProgress && (
+                                        <span
+                                            className={styles.savingSpinner}
+                                            aria-hidden="true"
+                                        />
+                                    )}
+                                </span>
+                            </Button>
+                        </div>
                     </div>
 
                     {settingsExpanded && (

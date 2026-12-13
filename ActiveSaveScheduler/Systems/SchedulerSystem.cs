@@ -74,17 +74,23 @@ namespace ActiveSaveScheduler.Systems
 
             GeneralSettings general = SharedSettings.instance.general;
 
+            // Vanilla autosave takes precedence whenever both systems
+            // are configured as active when the game finishes loading.
+            // This check must not depend on RestoreAlertsState.
+            if (general.autoSave && m_Setting.AlertsEnabled)
+            {
+                m_Setting.AlertsEnabled = false;
+                m_Setting.VanillaAutoSaveWasEnabled = false;
+
+                ApplySettingsWithoutHandlingCallback();
+                StopScheduler();
+                return;
+            }
+
             if (m_Setting.RestoreAlertsState && m_Setting.AlertsEnabled)
             {
-                if (general.autoSave)
-                {
-                    m_Setting.AlertsEnabled = false;
-                    m_Setting.VanillaAutoSaveWasEnabled = false;
-                    ApplySettingsWithoutHandlingCallback();
-                    StopScheduler();
-                    return;
-                }
-
+                // Vanilla autosave is already known to be disabled here.
+                // Keep the saved vanilla preference from the previous session.
                 ActivateAlerts(false);
                 return;
             }
@@ -171,11 +177,11 @@ namespace ActiveSaveScheduler.Systems
 
         /// <summary>
         /// Starts a manual save using the game's native autosave pipeline.
+        /// Manual saves remain available when alerts are inactive.
         /// </summary>
         public void SaveNow()
         {
-            if (!m_IsActive ||
-                !GameManager.instance.gameMode.IsGameOrEditor())
+            if (!GameManager.instance.gameMode.IsGameOrEditor())
                 return;
 
             StartSave(automatic: false);
