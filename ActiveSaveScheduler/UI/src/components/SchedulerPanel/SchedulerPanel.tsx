@@ -242,12 +242,6 @@ const SchedulerPanel = () => {
                         className={styles.actions}
                         onMouseDown={stopHeaderDrag}
                     >
-                        <Button
-                            onSelect={() => trigger(CHANNEL, "SaveNow")}
-                        >
-                            {translate(SAVE_KEY)}
-                        </Button>
-
                         {alertsActive && alertVisible && !isSnoozed && (
                             <Button
                                 onSelect={() =>
@@ -257,6 +251,12 @@ const SchedulerPanel = () => {
                                 {translate(SNOOZE_KEY)}
                             </Button>
                         )}
+
+                        <Button
+                            onSelect={() => trigger(CHANNEL, "SaveNow")}
+                        >
+                            {translate(SAVE_KEY)}
+                        </Button>
                     </div>
 
                     {settingsExpanded && (

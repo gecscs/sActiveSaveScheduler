@@ -18,6 +18,8 @@ interface PanelOffset {
 interface DragState {
     pointerX: number;
     pointerY: number;
+    panelLeft: number;
+    panelTop: number;
     offsetX: number;
     offsetY: number;
     width: number;
@@ -53,20 +55,35 @@ export const usePanelDrag = () => {
 
     const finishDrag = useCallback(() => {
         const drag = dragRef.current;
+        const panel = panelRef.current;
 
-        if (!drag) {
+        if (!drag || !panel) {
             return;
         }
 
         dragRef.current = null;
+
+        const finalOffset = {
+            x: drag.currentOffsetX,
+            y: drag.currentOffsetY
+        };
+
+        // Restore the original CSS positioning model.
+        panel.style.left = "";
+        panel.style.top = "";
+        panel.style.right = "";
+        panel.style.transform =
+            `translate3d(${finalOffset.x}px, ${finalOffset.y}px, 0)`;
+
+        setOffset(finalOffset);
         setDragging(false);
 
         if (drag.moved) {
             trigger(
                 CHANNEL,
                 "SetPanelPosition",
-                drag.currentOffsetX,
-                drag.currentOffsetY
+                finalOffset.x,
+                finalOffset.y
             );
         }
     }, []);
@@ -78,8 +95,9 @@ export const usePanelDrag = () => {
 
         const handleMove = (event: MouseEvent) => {
             const drag = dragRef.current;
+            const panel = panelRef.current;
 
-            if (!drag) {
+            if (!drag || !panel) {
                 return;
             }
 
@@ -90,38 +108,43 @@ export const usePanelDrag = () => {
                 drag.moved = true;
             }
 
-            // Calculate the new offset from the original drag state.
-            let nextX = drag.offsetX + deltaX;
-            let nextY = drag.offsetY + deltaY;
+            const proposedLeft = drag.panelLeft + deltaX;
+            const proposedTop = drag.panelTop + deltaY;
 
-            // Clamp the panel to the viewport.
-            const maxX = Math.max(0, window.innerWidth - drag.width);
-            const maxY = Math.max(0, window.innerHeight - drag.height);
-
-            const initialLeft = Math.max(
+            const maxLeft = Math.max(
                 0,
-                Math.min(window.innerWidth - drag.width,
-                    window.innerWidth - 16 - drag.width + drag.offsetX)
+                window.innerWidth - drag.width
             );
 
-            const initialTop = 96 + drag.offsetY;
+            const maxTop = Math.max(
+                0,
+                window.innerHeight - drag.height
+            );
 
-            const minOffsetX = -(window.innerWidth - 16 - drag.width);
-            const maxOffsetX = 0;
+            const clampedLeft = Math.max(
+                0,
+                Math.min(proposedLeft, maxLeft)
+            );
 
-            const minOffsetY = -96;
-            const maxOffsetY = window.innerHeight - drag.height - 96;
+            const clampedTop = Math.max(
+                0,
+                Math.min(proposedTop, maxTop)
+            );
 
-            nextX = Math.max(minOffsetX, Math.min(nextX, maxOffsetX));
-            nextY = Math.max(minOffsetY, Math.min(nextY, maxOffsetY));
+            const nextOffsetX =
+                drag.offsetX + clampedLeft - drag.panelLeft;
 
-            drag.currentOffsetX = nextX;
-            drag.currentOffsetY = nextY;
+            const nextOffsetY =
+                drag.offsetY + clampedTop - drag.panelTop;
 
-            setOffset({
-                x: nextX,
-                y: nextY
-            });
+            drag.currentOffsetX = nextOffsetX;
+            drag.currentOffsetY = nextOffsetY;
+
+            // Position using layout coordinates instead of transform.
+            panel.style.right = "auto";
+            panel.style.left = `${clampedLeft}px`;
+            panel.style.top = `${clampedTop}px`;
+            panel.style.transform = "none";
         };
 
         const handleUp = () => finishDrag();
@@ -154,6 +177,8 @@ export const usePanelDrag = () => {
             dragRef.current = {
                 pointerX: event.clientX,
                 pointerY: event.clientY,
+                panelLeft: rect.left,
+                panelTop: rect.top,
                 offsetX: offset.x,
                 offsetY: offset.y,
                 width: rect.width,
