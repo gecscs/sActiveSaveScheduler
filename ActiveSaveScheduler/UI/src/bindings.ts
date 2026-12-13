@@ -8,6 +8,7 @@ export const panelPositionX$ = bindValue<number>(CHANNEL, "PanelPositionX", 0);
 export const panelPositionY$ = bindValue<number>(CHANNEL, "PanelPositionY", 0);
 export const panelPositionSet$ = bindValue<boolean>(CHANNEL, "PanelPositionSet", false);
 export const alertsActive$ = bindValue<boolean>(CHANNEL, "AlertsActive", false);
+export const autoSaveActive$ = bindValue<boolean>(CHANNEL, "AutoSaveActive", false);
 
 export const elapsedSeconds$ = bindValue<number>(CHANNEL, "ElapsedSeconds", -1);
 export const timeUntilDeadlineSeconds$ = bindValue<number>(CHANNEL, "TimeUntilDeadlineSeconds", -1);

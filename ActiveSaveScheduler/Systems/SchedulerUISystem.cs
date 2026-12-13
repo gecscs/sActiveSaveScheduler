@@ -2,15 +2,13 @@
 using ActiveSaveScheduler.Scheduling;
 using Colossal.UI.Binding;
 using Game;
+using Game.Settings;
 using Game.UI;
 using System;
 using Unity.Entities;
 
 namespace ActiveSaveScheduler.Systems
 {
-    /// <summary>
-    /// Exposes panel state and scheduler information to the Cohtml UI.
-    /// </summary>
     public sealed partial class SchedulerUISystem : UISystemBase
     {
         private ValueBinding<bool> m_PanelOpenBinding;
@@ -18,6 +16,7 @@ namespace ActiveSaveScheduler.Systems
         private ValueBinding<int> m_PositionYBinding;
         private ValueBinding<bool> m_PositionSetBinding;
         private ValueBinding<bool> m_AlertsActiveBinding;
+        private ValueBinding<bool> m_AutoSaveActiveBinding;
 
         private ValueBinding<int> m_ElapsedSecondsBinding;
         private ValueBinding<int> m_TimeUntilDeadlineSecondsBinding;
@@ -31,7 +30,6 @@ namespace ActiveSaveScheduler.Systems
             base.OnCreate();
 
             Setting setting = Mod.Settings;
-
             if (setting == null)
             {
                 Mod.log.Error("SchedulerUISystem created before mod settings were initialized.");
@@ -44,6 +42,10 @@ namespace ActiveSaveScheduler.Systems
             m_PositionYBinding = AddValueBinding("PanelPositionY", setting.PanelPositionY);
             m_PositionSetBinding = AddValueBinding("PanelPositionSet", setting.PanelPositionSet);
             m_AlertsActiveBinding = AddValueBinding("AlertsActive", setting.AlertsEnabled);
+
+            m_AutoSaveActiveBinding = AddValueBinding(
+                "AutoSaveActive",
+                SharedSettings.instance.general.autoSave);
 
             m_ElapsedSecondsBinding = AddValueBinding("ElapsedSeconds", -1);
             m_TimeUntilDeadlineSecondsBinding = AddValueBinding("TimeUntilDeadlineSeconds", -1);
@@ -61,8 +63,13 @@ namespace ActiveSaveScheduler.Systems
         {
             base.OnUpdate();
 
-            World world = World.DefaultGameObjectInjectionWorld;
+            // Always publish the actual vanilla autosave setting,
+            // regardless of whether the scheduler is active.
+            UpdateBinding(
+                m_AutoSaveActiveBinding,
+                SharedSettings.instance.general.autoSave);
 
+            World world = World.DefaultGameObjectInjectionWorld;
             if (world == null || !world.IsCreated)
             {
                 PublishEmptySnapshot();
@@ -82,11 +89,9 @@ namespace ActiveSaveScheduler.Systems
             SchedulerSnapshot snapshot = scheduler.CurrentSnapshot;
 
             UpdateBinding(m_ElapsedSecondsBinding, ToElapsedSeconds(snapshot.Elapsed));
-            UpdateBinding(
-                m_TimeUntilDeadlineSecondsBinding,
+            UpdateBinding(m_TimeUntilDeadlineSecondsBinding,
                 ToRemainingSeconds(snapshot.TimeUntilDeadline));
-            UpdateBinding(
-                m_TimeUntilNextAlertSecondsBinding,
+            UpdateBinding(m_TimeUntilNextAlertSecondsBinding,
                 ToRemainingSeconds(snapshot.TimeUntilNextAlert));
             UpdateBinding(m_WarningLevelBinding, snapshot.WarningLevel);
             UpdateBinding(m_AlertVisibleBinding, snapshot.AlertVisible);
@@ -105,17 +110,13 @@ namespace ActiveSaveScheduler.Systems
 
         private static int ToElapsedSeconds(TimeSpan value)
         {
-            if (value <= TimeSpan.Zero)
-                return 0;
-
+            if (value <= TimeSpan.Zero) return 0;
             return (int)Math.Min(int.MaxValue, Math.Floor(value.TotalSeconds));
         }
 
         private static int ToRemainingSeconds(TimeSpan value)
         {
-            if (value <= TimeSpan.Zero)
-                return 0;
-
+            if (value <= TimeSpan.Zero) return 0;
             return (int)Math.Min(int.MaxValue, Math.Ceiling(value.TotalSeconds));
         }
 
@@ -133,9 +134,7 @@ namespace ActiveSaveScheduler.Systems
         private void SetAlertsEnabled(bool enabled)
         {
             World world = World.DefaultGameObjectInjectionWorld;
-
-            if (world == null || !world.IsCreated)
-                return;
+            if (world == null || !world.IsCreated) return;
 
             SchedulerSystem scheduler =
                 world.GetExistingSystemManaged<SchedulerSystem>();
@@ -154,12 +153,15 @@ namespace ActiveSaveScheduler.Systems
             UpdateBinding(m_AlertsActiveBinding, active);
         }
 
+        public void OpenPanel()
+        {
+            UpdateBinding(m_PanelOpenBinding, true);
+        }
+
         private void SetPanelPosition(int x, int y)
         {
             Setting setting = Mod.Settings;
-
-            if (setting == null)
-                return;
+            if (setting == null) return;
 
             if (setting.PanelPositionSet &&
                 setting.PanelPositionX == x &&
@@ -181,12 +183,6 @@ namespace ActiveSaveScheduler.Systems
             ValueBinding<T> binding = new(Mod.ModId, name, initialValue);
             AddBinding(binding);
             return binding;
-        }
-
-        public void OpenPanel()
-        {
-            if (m_PanelOpenBinding != null && !m_PanelOpenBinding.value)
-                m_PanelOpenBinding.Update(true);
         }
     }
 }

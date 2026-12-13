@@ -13,7 +13,8 @@ import {
     timeUntilNextAlertSeconds$,
     warningLevel$,
     alertVisible$,
-    isSnoozed$
+    isSnoozed$,
+    autoSaveActive$
 } from "../../bindings";
 
 import { usePanelDrag } from "./usePanelDrag";
@@ -34,6 +35,8 @@ const CLOSE_SETTINGS_KEY = "ActiveSaveScheduler.UI.CloseSettings";
 const SAVE_KEY = "ActiveSaveScheduler.UI.Save";
 const SNOOZE_KEY = "ActiveSaveScheduler.UI.Snooze";
 const CLOSE_PANEL_KEY = "ActiveSaveScheduler.UI.ClosePanel";
+const AUTO_SAVE_ON_KEY = "ActiveSaveScheduler.UI.VanillaAutoSaveOn";
+const AUTO_SAVE_OFF_KEY = "ActiveSaveScheduler.UI.VanillaAutoSaveOff";
 
 const formatDuration = (totalSeconds: number): string => {
     if (totalSeconds < 0) return "—";
@@ -61,6 +64,7 @@ const SchedulerPanel = () => {
     const warningLevel = useValue(warningLevel$);
     const alertVisible = useValue(alertVisible$);
     const isSnoozed = useValue(isSnoozed$);
+    const autoSaveActive = useValue(autoSaveActive$);
 
     const {
         panelRef,
@@ -162,7 +166,19 @@ const SchedulerPanel = () => {
                                         )
                                     }
                                 >
-                                    {translate(statusKey)}
+                                    <div className={styles.statusButtonContent}>
+                                        <span className={styles.statusButtonLabel}>
+                                            {translate(statusKey)}
+                                        </span>
+
+                                        <span className={styles.autoSaveStatus}>
+                                            {translate(
+                                                autoSaveActive
+                                                    ? AUTO_SAVE_ON_KEY
+                                                    : AUTO_SAVE_OFF_KEY
+                                            )}
+                                        </span>
+                                    </div>
                                 </Button>
                             </Tooltip>
                         </div>
