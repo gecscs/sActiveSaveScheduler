@@ -1,3 +1,4 @@
+
 .panel {
     position: fixed;
     top: 96rem;
@@ -31,6 +32,10 @@
     padding-right: 8rem;
     cursor: grab;
     user-select: none;
+}
+
+.dragging {
+    cursor: grabbing;
 }
 
 .title {

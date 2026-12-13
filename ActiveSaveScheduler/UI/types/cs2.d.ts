@@ -35,5 +35,6 @@ declare module "*.module.scss" {
     export const header: string;
     export const title: string;
     export const body: string;
+    export const dragging: string;
 }
 declare module "*.svg" { const src: string; export default src; }

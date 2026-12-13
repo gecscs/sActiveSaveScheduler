@@ -9,7 +9,6 @@ import { usePanelDrag } from "./usePanelDrag";
 import * as styles from "./SchedulerPanel.module.scss";
 
 const TITLE_KEY = "ActiveSaveScheduler.UI.Title";
-const CLOSE_KEY = "ActiveSaveScheduler.UI.ClosePanel";
 
 const SchedulerPanel = () => {
     const localization = useLocalization();
@@ -18,6 +17,7 @@ const SchedulerPanel = () => {
     const {
         panelRef,
         offset,
+        dragging,
         handleDragStart
     } = usePanelDrag();
 
@@ -35,19 +35,26 @@ const SchedulerPanel = () => {
                 }}
             >
                 <div
-                    className={styles.header}
+                    className={`${styles.header} ${dragging ? styles.dragging : ""}`}
                     onMouseDown={handleDragStart}
                 >
                     <span className={styles.title}>
                         {localization.translate(TITLE_KEY) ?? TITLE_KEY}
                     </span>
 
-                    <Button
-                        variant="icon"
-                        onSelect={() => trigger(CHANNEL, "TogglePanel")}
-                    >
-                        {localization.translate(CLOSE_KEY) ?? CLOSE_KEY}
-                    </Button>
+                    <div onMouseDown={(event) => event.stopPropagation()}>
+                        <Button
+                            variant="icon"
+                            onSelect={() => trigger(CHANNEL, "TogglePanel")}
+                        >
+                            <div
+                                className="tinted-icon_iKo icon_PhD"
+                                style={{
+                                    maskImage: "url(Media/Glyphs/Close.svg)"
+                                }}
+                            />
+                        </Button>
+                    </div>
                 </div>
 
                 <div className={styles.body} />

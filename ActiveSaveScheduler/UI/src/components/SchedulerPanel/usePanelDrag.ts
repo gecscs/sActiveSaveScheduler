@@ -1,4 +1,6 @@
-﻿import { useCallback, useEffect, useRef, useState } from "react";
+﻿
+import { useCallback, useEffect, useRef, useState } from "react";
+import type React from "react";
 import { trigger, useValue } from "cs2/api";
 
 import {
@@ -20,6 +22,8 @@ interface DragState {
     panelTop: number;
     offsetX: number;
     offsetY: number;
+    currentOffsetX: number;
+    currentOffsetY: number;
     width: number;
     height: number;
     moved: boolean;
@@ -63,11 +67,11 @@ export const usePanelDrag = () => {
             trigger(
                 CHANNEL,
                 "SetPanelPosition",
-                offset.x,
-                offset.y
+                drag.currentOffsetX,
+                drag.currentOffsetY
             );
         }
-    }, [offset]);
+    }, []);
 
     useEffect(() => {
         if (!dragging) {
@@ -97,9 +101,18 @@ export const usePanelDrag = () => {
             const clampedLeft = Math.max(0, Math.min(proposedLeft, maxLeft));
             const clampedTop = Math.max(0, Math.min(proposedTop, maxTop));
 
+            const nextOffsetX =
+                drag.offsetX + clampedLeft - drag.panelLeft;
+
+            const nextOffsetY =
+                drag.offsetY + clampedTop - drag.panelTop;
+
+            drag.currentOffsetX = nextOffsetX;
+            drag.currentOffsetY = nextOffsetY;
+
             setOffset({
-                x: drag.offsetX + clampedLeft - proposedLeft,
-                y: drag.offsetY + clampedTop - proposedTop
+                x: nextOffsetX,
+                y: nextOffsetY
             });
         };
 
@@ -121,6 +134,7 @@ export const usePanelDrag = () => {
             }
 
             const panel = panelRef.current;
+
             if (!panel) {
                 return;
             }
@@ -136,6 +150,8 @@ export const usePanelDrag = () => {
                 panelTop: rect.top,
                 offsetX: offset.x,
                 offsetY: offset.y,
+                currentOffsetX: offset.x,
+                currentOffsetY: offset.y,
                 width: rect.width,
                 height: rect.height,
                 moved: false
