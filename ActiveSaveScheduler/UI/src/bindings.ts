@@ -10,6 +10,7 @@ export const panelPositionSet$ = bindValue<boolean>(CHANNEL, "PanelPositionSet",
 
 export const alertsActive$ = bindValue<boolean>(CHANNEL, "AlertsActive", false);
 export const autoSaveActive$ = bindValue<boolean>(CHANNEL, "AutoSaveActive", false);
+export const saveInProgress$ = bindValue<boolean>(CHANNEL, "SaveInProgress", false);
 
 export const alertIntervalMinutes$ =
     bindValue<number>(CHANNEL, "AlertIntervalMinutes", 10);
@@ -24,6 +25,7 @@ export const autoSaveAtLimit$ =
     bindValue<boolean>(CHANNEL, "AutoSaveAtLimit", true);
 
 export const elapsedSeconds$ = bindValue<number>(CHANNEL, "ElapsedSeconds", -1);
+
 export const timeUntilDeadlineSeconds$ =
     bindValue<number>(CHANNEL, "TimeUntilDeadlineSeconds", -1);
 
@@ -33,3 +35,4 @@ export const timeUntilNextAlertSeconds$ =
 export const warningLevel$ = bindValue<number>(CHANNEL, "WarningLevel", 0);
 export const alertVisible$ = bindValue<boolean>(CHANNEL, "AlertVisible", false);
 export const isSnoozed$ = bindValue<boolean>(CHANNEL, "IsSnoozed", false);
+export const canSnooze$ = bindValue<boolean>(CHANNEL, "CanSnooze", false);

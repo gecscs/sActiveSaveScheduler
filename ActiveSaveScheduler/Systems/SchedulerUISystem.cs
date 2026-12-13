@@ -17,6 +17,7 @@ namespace ActiveSaveScheduler.Systems
         private ValueBinding<bool> m_PositionSetBinding;
         private ValueBinding<bool> m_AlertsActiveBinding;
         private ValueBinding<bool> m_AutoSaveActiveBinding;
+        private ValueBinding<bool> m_SaveInProgressBinding;
 
         private ValueBinding<int> m_AlertIntervalMinutesBinding;
         private ValueBinding<int> m_SnoozeDurationMinutesBinding;
@@ -29,6 +30,7 @@ namespace ActiveSaveScheduler.Systems
         private ValueBinding<int> m_WarningLevelBinding;
         private ValueBinding<bool> m_AlertVisibleBinding;
         private ValueBinding<bool> m_IsSnoozedBinding;
+        private ValueBinding<bool> m_CanSnoozeBinding;
 
         protected override void OnCreate()
         {
@@ -53,6 +55,8 @@ namespace ActiveSaveScheduler.Systems
                 "AutoSaveActive",
                 SharedSettings.instance.general.autoSave);
 
+            m_SaveInProgressBinding = AddValueBinding("SaveInProgress", false);
+
             m_AlertIntervalMinutesBinding = AddValueBinding(
                 "AlertIntervalMinutes",
                 setting.AlertIntervalMinutes);
@@ -75,6 +79,7 @@ namespace ActiveSaveScheduler.Systems
             m_WarningLevelBinding = AddValueBinding("WarningLevel", 0);
             m_AlertVisibleBinding = AddValueBinding("AlertVisible", false);
             m_IsSnoozedBinding = AddValueBinding("IsSnoozed", false);
+            m_CanSnoozeBinding = AddValueBinding("CanSnooze", false);
 
             AddBinding(new TriggerBinding(Mod.ModId, "TogglePanel", TogglePanel));
             AddBinding(new TriggerBinding<bool>(Mod.ModId, "SetAlertsEnabled", SetAlertsEnabled));
@@ -91,6 +96,9 @@ namespace ActiveSaveScheduler.Systems
 
             AddBinding(new TriggerBinding<bool>(
                 Mod.ModId, "SetAutoSaveAtLimit", SetAutoSaveAtLimit));
+
+            AddBinding(new TriggerBinding(Mod.ModId, "SaveNow", SaveNow));
+            AddBinding(new TriggerBinding(Mod.ModId, "SnoozeAlert", SnoozeAlert));
         }
 
         protected override void OnUpdate()
@@ -116,15 +124,23 @@ namespace ActiveSaveScheduler.Systems
             if (world == null || !world.IsCreated)
             {
                 PublishEmptySnapshot();
+                UpdateBinding(m_SaveInProgressBinding, false);
                 return;
             }
 
             SchedulerSystem scheduler =
                 world.GetExistingSystemManaged<SchedulerSystem>();
 
-            if (scheduler == null ||
-                !scheduler.IsActive ||
-                scheduler.CurrentSnapshot == null)
+            if (scheduler == null)
+            {
+                PublishEmptySnapshot();
+                UpdateBinding(m_SaveInProgressBinding, false);
+                return;
+            }
+
+            UpdateBinding(m_SaveInProgressBinding, scheduler.SaveInProgress);
+
+            if (!scheduler.IsActive || scheduler.CurrentSnapshot == null)
             {
                 PublishEmptySnapshot();
                 return;
@@ -144,6 +160,7 @@ namespace ActiveSaveScheduler.Systems
             UpdateBinding(m_WarningLevelBinding, snapshot.WarningLevel);
             UpdateBinding(m_AlertVisibleBinding, snapshot.AlertVisible);
             UpdateBinding(m_IsSnoozedBinding, snapshot.IsSnoozed);
+            UpdateBinding(m_CanSnoozeBinding, snapshot.CanSnooze);
         }
 
         private void PublishEmptySnapshot()
@@ -154,6 +171,7 @@ namespace ActiveSaveScheduler.Systems
             UpdateBinding(m_WarningLevelBinding, 0);
             UpdateBinding(m_AlertVisibleBinding, false);
             UpdateBinding(m_IsSnoozedBinding, false);
+            UpdateBinding(m_CanSnoozeBinding, false);
         }
 
         private static int ToElapsedSeconds(TimeSpan value)
@@ -183,23 +201,43 @@ namespace ActiveSaveScheduler.Systems
             m_PanelOpenBinding.Update(!m_PanelOpenBinding.value);
         }
 
-        private void SetAlertsEnabled(bool enabled)
+        public void ClosePanel()
+        {
+            UpdateBinding(m_PanelOpenBinding, false);
+        }
+
+        private void SaveNow()
+        {
+            SchedulerSystem scheduler = GetSchedulerSystem();
+            scheduler?.SaveNow();
+        }
+
+        private void SnoozeAlert()
+        {
+            SchedulerSystem scheduler = GetSchedulerSystem();
+            scheduler?.SnoozeAlert();
+        }
+
+        private SchedulerSystem GetSchedulerSystem()
         {
             World world = World.DefaultGameObjectInjectionWorld;
 
             if (world == null || !world.IsCreated)
-                return;
+                return null;
 
             SchedulerSystem scheduler =
                 world.GetExistingSystemManaged<SchedulerSystem>();
 
             if (scheduler == null)
-            {
-                Mod.log.Error("SchedulerSystem is unavailable; Alerts activation could not be changed.");
-                return;
-            }
+                Mod.log.Error("SchedulerSystem is unavailable.");
 
-            scheduler.SetAlertsEnabled(enabled);
+            return scheduler;
+        }
+
+        private void SetAlertsEnabled(bool enabled)
+        {
+            SchedulerSystem scheduler = GetSchedulerSystem();
+            scheduler?.SetAlertsEnabled(enabled);
         }
 
         private void SetAlertIntervalMinutes(int value)
@@ -241,7 +279,6 @@ namespace ActiveSaveScheduler.Systems
             int previousWarningLevel2 = setting.WarningLevel2Interval;
             int previousWarningLevel3 = setting.WarningLevel3Interval;
 
-            // The existing property setter also adjusts both warning thresholds.
             setting.AllowedIntervals = value;
 
             if (setting.AllowedIntervals != previousValue ||

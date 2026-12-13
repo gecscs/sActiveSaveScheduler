@@ -13,8 +13,7 @@ import {
     timeUntilDeadlineSeconds$,
     timeUntilNextAlertSeconds$,
     warningLevel$,
-    alertVisible$,
-    isSnoozed$,
+    canSnooze$,
     autoSaveActive$
 } from "../../bindings";
 
@@ -63,8 +62,7 @@ const SchedulerPanel = () => {
     const timeUntilDeadlineSeconds = useValue(timeUntilDeadlineSeconds$);
     const timeUntilNextAlertSeconds = useValue(timeUntilNextAlertSeconds$);
     const warningLevel = useValue(warningLevel$);
-    const alertVisible = useValue(alertVisible$);
-    const isSnoozed = useValue(isSnoozed$);
+    const canSnooze = useValue(canSnooze$);
     const autoSaveActive = useValue(autoSaveActive$);
 
     const {
@@ -81,8 +79,8 @@ const SchedulerPanel = () => {
 
     const warningClass =
         warningLevel === 1 ? styles.warningLevel1 :
-        warningLevel === 2 ? styles.warningLevel2 :
-        warningLevel >= 3 ? styles.warningLevel3 : "";
+            warningLevel === 2 ? styles.warningLevel2 :
+                warningLevel >= 3 ? styles.warningLevel3 : "";
 
     const statusKey = alertsActive
         ? STATUS_ACTIVE_KEY
@@ -243,7 +241,7 @@ const SchedulerPanel = () => {
                         className={styles.actions}
                         onMouseDown={stopHeaderDrag}
                     >
-                        {alertsActive && alertVisible && !isSnoozed && (
+                        {alertsActive && canSnooze && (
                             <Button
                                 onSelect={() =>
                                     trigger(CHANNEL, "SnoozeAlert")

@@ -1,3 +1,4 @@
+
 using System;
 
 namespace ActiveSaveScheduler.Scheduling
@@ -17,6 +18,7 @@ namespace ActiveSaveScheduler.Scheduling
         private int m_AllowedIntervals;
         private int m_WarningLevel2Interval;
         private int m_WarningLevel3Interval;
+        private int m_SnoozedAtInterval;
 
         private bool m_AutoSaveAtLimit;
         private bool m_IsConfigured;
@@ -24,7 +26,7 @@ namespace ActiveSaveScheduler.Scheduling
 
         /// <summary>
         /// Applies the current settings and starts a fresh timing cycle.
-        /// Call this at startup and whenever any scheduling setting changes.
+        /// Call this at startup and whenever a scheduling setting changes.
         /// </summary>
         public void Configure(Setting setting, TimeSpan now)
         {
@@ -53,58 +55,29 @@ namespace ActiveSaveScheduler.Scheduling
             EnsureConfigured();
 
             TimeSpan elapsed = GetElapsed(now);
+            int elapsedIntervals = GetElapsedIntervals(elapsed);
+
+            // The first interval creates the outstanding alert.
+            // Subsequent interval milestones issue independent reminders.
+            if (elapsedIntervals >= 1)
+                m_AlertVisible = true;
+
             bool snoozed = now < m_SnoozedUntil;
 
-            if (!m_AlertVisible &&
-                elapsed >= m_AlertInterval &&
-                !snoozed)
-            {
-                m_AlertVisible = true;
-            }
-
-            int elapsedIntervals = GetElapsedIntervals(elapsed);
             int warningLevel = GetWarningLevel(elapsedIntervals);
 
             TimeSpan deadline = TimeSpan.FromTicks(
                 m_AlertInterval.Ticks * (long)m_AllowedIntervals);
 
-            TimeSpan timeUntilNextAlert;
+            TimeSpan timeUntilNextAlert = GetTimeUntilNextReminder(
+                now,
+                elapsed,
+                elapsedIntervals,
+                snoozed);
 
-            if (snoozed)
-            {
-                timeUntilNextAlert = m_SnoozedUntil - now;
-            }
-            else
-            {
-                int nextAlertInterval = 0;
-
-                if (elapsedIntervals < 1)
-                {
-                    nextAlertInterval = 1;
-                }
-                else if (warningLevel < 2)
-                {
-                    nextAlertInterval = m_WarningLevel2Interval;
-                }
-                else if (warningLevel < 3)
-                {
-                    nextAlertInterval = m_WarningLevel3Interval;
-                }
-
-                if (nextAlertInterval > 0)
-                {
-                    TimeSpan nextAlertTime = TimeSpan.FromTicks(
-                        m_AlertInterval.Ticks * nextAlertInterval);
-
-                    timeUntilNextAlert = nextAlertTime > elapsed
-                        ? nextAlertTime - elapsed
-                        : TimeSpan.Zero;
-                }
-                else
-                {
-                    timeUntilNextAlert = TimeSpan.Zero;
-                }
-            }
+            bool canSnooze =
+                m_AlertVisible &&
+                (!snoozed || elapsedIntervals > m_SnoozedAtInterval);
 
             return new SchedulerSnapshot(
                 elapsed,
@@ -114,23 +87,28 @@ namespace ActiveSaveScheduler.Scheduling
                 warningLevel,
                 m_AlertVisible,
                 snoozed,
+                canSnooze,
                 m_AutoSaveAtLimit && elapsed >= deadline);
         }
 
         /// <summary>
-        /// Snoozes the currently visible alert. Snoozing never changes the
-        /// schedule start time or the automatic-save deadline.
-        /// Returns false if there is no visible alert to snooze.
+        /// Snoozes the current reminder.
+        /// Snoozing does not clear the outstanding alert or change the
+        /// schedule start time or automatic-save deadline.
+        /// Returns false if no new reminder is available to snooze.
         /// </summary>
         public bool Snooze(TimeSpan now)
         {
             EnsureConfigured();
 
-            if (!m_AlertVisible)
+            SchedulerSnapshot snapshot = Update(now);
+
+            if (!snapshot.CanSnooze)
                 return false;
 
-            m_AlertVisible = false;
             m_SnoozedUntil = now + m_SnoozeDuration;
+            m_SnoozedAtInterval = snapshot.ElapsedIntervals;
+
             return true;
         }
 
@@ -158,7 +136,43 @@ namespace ActiveSaveScheduler.Scheduling
         {
             m_ScheduleStartedAt = now;
             m_SnoozedUntil = now;
+            m_SnoozedAtInterval = 0;
             m_AlertVisible = false;
+        }
+
+        private TimeSpan GetTimeUntilNextReminder(
+            TimeSpan now,
+            TimeSpan elapsed,
+            int elapsedIntervals,
+            bool snoozed)
+        {
+            TimeSpan timeUntilNextInterval = TimeSpan.MaxValue;
+
+            if (elapsedIntervals < m_AllowedIntervals)
+            {
+                int nextInterval = elapsedIntervals + 1;
+
+                TimeSpan nextIntervalTime = TimeSpan.FromTicks(
+                    m_AlertInterval.Ticks * nextInterval);
+
+                timeUntilNextInterval = nextIntervalTime - elapsed;
+
+                if (timeUntilNextInterval < TimeSpan.Zero)
+                    timeUntilNextInterval = TimeSpan.Zero;
+            }
+
+            TimeSpan timeUntilSnoozeExpiry = TimeSpan.MaxValue;
+
+            if (snoozed)
+                timeUntilSnoozeExpiry = m_SnoozedUntil - now;
+
+            TimeSpan result = timeUntilNextInterval < timeUntilSnoozeExpiry
+                ? timeUntilNextInterval
+                : timeUntilSnoozeExpiry;
+
+            return result == TimeSpan.MaxValue
+                ? TimeSpan.Zero
+                : result;
         }
 
         private TimeSpan GetElapsed(TimeSpan now)
@@ -221,6 +235,7 @@ namespace ActiveSaveScheduler.Scheduling
 
         public bool AlertVisible { get; private set; }
         public bool IsSnoozed { get; private set; }
+        public bool CanSnooze { get; private set; }
         public bool AutoSaveDue { get; private set; }
 
         public SchedulerSnapshot(
@@ -231,6 +246,7 @@ namespace ActiveSaveScheduler.Scheduling
             int warningLevel,
             bool alertVisible,
             bool isSnoozed,
+            bool canSnooze,
             bool autoSaveDue)
         {
             Elapsed = elapsed;
@@ -240,6 +256,7 @@ namespace ActiveSaveScheduler.Scheduling
             WarningLevel = warningLevel;
             AlertVisible = alertVisible;
             IsSnoozed = isSnoozed;
+            CanSnooze = canSnooze;
             AutoSaveDue = autoSaveDue;
         }
     }

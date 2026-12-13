@@ -1,5 +1,6 @@
 
 using System;
+using System.Threading.Tasks;
 using ActiveSaveScheduler.Scheduling;
 using Colossal.Serialization.Entities;
 using Game;
@@ -14,6 +15,9 @@ namespace ActiveSaveScheduler.Systems
     /// </summary>
     public sealed partial class SchedulerSystem : GameSystemBase
     {
+        private static readonly TimeSpan AutoSaveRetryDelay =
+            TimeSpan.FromSeconds(60);
+
         private SaveScheduler m_Scheduler;
         private SchedulerSnapshot m_CurrentSnapshot;
         private Setting m_Setting;
@@ -21,6 +25,8 @@ namespace ActiveSaveScheduler.Systems
 
         private bool m_IsChangingVanillaAutoSave;
         private bool m_IsHandlingSettingsApplied;
+        private bool m_SaveInProgress;
+        private TimeSpan m_NextAutoSaveAttemptAt;
 
         private int m_ConfiguredAlertInterval;
         private int m_ConfiguredSnoozeDuration;
@@ -31,6 +37,7 @@ namespace ActiveSaveScheduler.Systems
 
         public SchedulerSnapshot CurrentSnapshot => m_CurrentSnapshot;
         public bool IsActive => m_IsActive;
+        public bool SaveInProgress => m_SaveInProgress;
 
         protected override void OnCreate()
         {
@@ -69,7 +76,6 @@ namespace ActiveSaveScheduler.Systems
 
             if (m_Setting.RestoreAlertsState && m_Setting.AlertsEnabled)
             {
-                // Vanilla autosave takes precedence if it is already enabled.
                 if (general.autoSave)
                 {
                     m_Setting.AlertsEnabled = false;
@@ -79,7 +85,6 @@ namespace ActiveSaveScheduler.Systems
                     return;
                 }
 
-                // Keep the saved vanilla preference from the previous session.
                 ActivateAlerts(false);
                 return;
             }
@@ -95,9 +100,9 @@ namespace ActiveSaveScheduler.Systems
                 !GameManager.instance.gameMode.IsGameOrEditor())
                 return;
 
+            TimeSpan now = GetNow();
             SchedulerSnapshot previousSnapshot = m_CurrentSnapshot;
-
-            SchedulerSnapshot nextSnapshot = m_Scheduler.Update(GetNow());
+            SchedulerSnapshot nextSnapshot = m_Scheduler.Update(now);
 
             m_CurrentSnapshot = nextSnapshot;
 
@@ -105,18 +110,32 @@ namespace ActiveSaveScheduler.Systems
                 nextSnapshot.AlertVisible &&
                 (previousSnapshot == null || !previousSnapshot.AlertVisible);
 
+            bool newAlertInterval =
+                previousSnapshot != null &&
+                nextSnapshot.ElapsedIntervals > previousSnapshot.ElapsedIntervals;
+
+            bool snoozeExpired =
+                previousSnapshot != null &&
+                previousSnapshot.IsSnoozed &&
+                !nextSnapshot.IsSnoozed;
+
             bool warningEscalated =
                 previousSnapshot != null &&
                 nextSnapshot.WarningLevel > previousSnapshot.WarningLevel;
 
-            if (alertBecameVisible || warningEscalated)
+            if (alertBecameVisible ||
+                newAlertInterval ||
+                snoozeExpired ||
+                warningEscalated)
             {
                 OpenPanelForAttention();
             }
 
-            if (m_CurrentSnapshot.AutoSaveDue)
+            if (nextSnapshot.AutoSaveDue &&
+                !m_SaveInProgress &&
+                now >= m_NextAutoSaveAttemptAt)
             {
-                // Automatic-save execution is handled separately.
+                StartSave(automatic: true);
             }
         }
 
@@ -135,10 +154,6 @@ namespace ActiveSaveScheduler.Systems
             base.OnDestroy();
         }
 
-        /// <summary>
-        /// Changes the persisted activation preference.
-        /// The settings callback and this method both reconcile runtime state.
-        /// </summary>
         public void SetAlertsEnabled(bool enabled)
         {
             if (m_Setting == null ||
@@ -152,6 +167,108 @@ namespace ActiveSaveScheduler.Systems
             }
 
             SynchronizeAlertsState();
+        }
+
+        /// <summary>
+        /// Starts a manual save using the game's native autosave pipeline.
+        /// </summary>
+        public void SaveNow()
+        {
+            if (!m_IsActive ||
+                !GameManager.instance.gameMode.IsGameOrEditor())
+                return;
+
+            StartSave(automatic: false);
+        }
+
+        /// <summary>
+        /// Snoozes the currently available reminder and closes the panel.
+        /// The scheduler's elapsed time and deadline are not changed.
+        /// </summary>
+        public void SnoozeAlert()
+        {
+            if (!m_IsActive || m_Scheduler == null)
+                return;
+
+            TimeSpan now = GetNow();
+
+            if (!m_Scheduler.Snooze(now))
+                return;
+
+            m_CurrentSnapshot = m_Scheduler.Update(now);
+
+            World world = World.DefaultGameObjectInjectionWorld;
+            if (world == null || !world.IsCreated)
+                return;
+
+            SchedulerUISystem uiSystem =
+                world.GetExistingSystemManaged<SchedulerUISystem>();
+
+            uiSystem?.ClosePanel();
+        }
+
+        private void StartSave(bool automatic)
+        {
+            if (m_SaveInProgress)
+                return;
+
+            World world = World.DefaultGameObjectInjectionWorld;
+
+            if (world == null || !world.IsCreated)
+            {
+                Mod.log.Error("Cannot start save because the game world is unavailable.");
+                ScheduleAutoSaveRetry(automatic);
+                return;
+            }
+
+            AutoSaveSystem autoSaveSystem =
+                world.GetExistingSystemManaged<AutoSaveSystem>();
+
+            if (autoSaveSystem == null)
+            {
+                Mod.log.Error("Cannot start save because AutoSaveSystem is unavailable.");
+                ScheduleAutoSaveRetry(automatic);
+                return;
+            }
+
+            m_SaveInProgress = true;
+            PerformSaveAsync(autoSaveSystem, automatic);
+        }
+
+        private async void PerformSaveAsync(
+            AutoSaveSystem autoSaveSystem,
+            bool automatic)
+        {
+            try
+            {
+                await autoSaveSystem.PerformAutoSave(
+                    SharedSettings.instance.general);
+            }
+            catch (Exception exception)
+            {
+                Mod.log.Error($"Save operation failed: {exception}");
+            }
+            finally
+            {
+                m_SaveInProgress = false;
+
+                // A successful save resets the scheduler in OnGameSaveLoad.
+                // If the deadline is still due here, the operation did not
+                // complete successfully and must be retried later.
+                if (automatic &&
+                    m_IsActive &&
+                    m_CurrentSnapshot != null &&
+                    m_CurrentSnapshot.AutoSaveDue)
+                {
+                    ScheduleAutoSaveRetry(true);
+                }
+            }
+        }
+
+        private void ScheduleAutoSaveRetry(bool automatic)
+        {
+            if (automatic)
+                m_NextAutoSaveAttemptAt = GetNow() + AutoSaveRetryDelay;
         }
 
         private void SynchronizeAlertsState()
@@ -200,6 +317,7 @@ namespace ActiveSaveScheduler.Systems
         {
             m_IsActive = false;
             m_CurrentSnapshot = null;
+            m_NextAutoSaveAttemptAt = TimeSpan.Zero;
             PublishActiveState(false);
         }
 
@@ -248,8 +366,6 @@ namespace ActiveSaveScheduler.Systems
             if (setting != general || !general.autoSave)
                 return;
 
-            // The player independently enabled vanilla autosave.
-            // Vanilla takes ownership; do not restore an older preference.
             m_Setting.AlertsEnabled = false;
             m_Setting.VanillaAutoSaveWasEnabled = false;
 
@@ -269,6 +385,7 @@ namespace ActiveSaveScheduler.Systems
             TimeSpan now = GetNow();
             m_Scheduler.OnSuccessfulSave(now);
             m_CurrentSnapshot = m_Scheduler.Update(now);
+            m_NextAutoSaveAttemptAt = TimeSpan.Zero;
         }
 
         private void OnSettingsApplied(Game.Settings.Setting setting)
@@ -280,10 +397,8 @@ namespace ActiveSaveScheduler.Systems
 
             try
             {
-                // Activation changes from Mod Options are handled here.
                 SynchronizeAlertsState();
 
-                // Timing changes restart the schedule only when it is active.
                 if (m_IsActive &&
                     m_Scheduler != null &&
                     SchedulingSettingsChanged())
@@ -329,6 +444,7 @@ namespace ActiveSaveScheduler.Systems
             m_Scheduler.Configure(m_Setting, now);
             m_CurrentSnapshot = m_Scheduler.Update(now);
             m_IsActive = true;
+            m_NextAutoSaveAttemptAt = TimeSpan.Zero;
 
             m_ConfiguredAlertInterval = m_Setting.AlertIntervalMinutes;
             m_ConfiguredSnoozeDuration = m_Setting.SnoozeDurationMinutes;
