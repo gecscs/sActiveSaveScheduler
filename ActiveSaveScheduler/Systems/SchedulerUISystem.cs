@@ -1,13 +1,15 @@
 
+using ActiveSaveScheduler.Scheduling;
 using Colossal.UI.Binding;
 using Game;
 using Game.UI;
+using System;
 using Unity.Entities;
 
 namespace ActiveSaveScheduler.Systems
 {
     /// <summary>
-    /// Exposes panel state and scheduler activation to the Cohtml UI.
+    /// Exposes panel state and scheduler information to the Cohtml UI.
     /// </summary>
     public sealed partial class SchedulerUISystem : UISystemBase
     {
@@ -16,6 +18,13 @@ namespace ActiveSaveScheduler.Systems
         private ValueBinding<int> m_PositionYBinding;
         private ValueBinding<bool> m_PositionSetBinding;
         private ValueBinding<bool> m_AlertsActiveBinding;
+
+        private ValueBinding<int> m_ElapsedSecondsBinding;
+        private ValueBinding<int> m_TimeUntilDeadlineSecondsBinding;
+        private ValueBinding<int> m_TimeUntilNextAlertSecondsBinding;
+        private ValueBinding<int> m_WarningLevelBinding;
+        private ValueBinding<bool> m_AlertVisibleBinding;
+        private ValueBinding<bool> m_IsSnoozedBinding;
 
         protected override void OnCreate()
         {
@@ -36,9 +45,84 @@ namespace ActiveSaveScheduler.Systems
             m_PositionSetBinding = AddValueBinding("PanelPositionSet", setting.PanelPositionSet);
             m_AlertsActiveBinding = AddValueBinding("AlertsActive", setting.AlertsEnabled);
 
+            m_ElapsedSecondsBinding = AddValueBinding("ElapsedSeconds", -1);
+            m_TimeUntilDeadlineSecondsBinding = AddValueBinding("TimeUntilDeadlineSeconds", -1);
+            m_TimeUntilNextAlertSecondsBinding = AddValueBinding("TimeUntilNextAlertSeconds", -1);
+            m_WarningLevelBinding = AddValueBinding("WarningLevel", 0);
+            m_AlertVisibleBinding = AddValueBinding("AlertVisible", false);
+            m_IsSnoozedBinding = AddValueBinding("IsSnoozed", false);
+
             AddBinding(new TriggerBinding(Mod.ModId, "TogglePanel", TogglePanel));
             AddBinding(new TriggerBinding<bool>(Mod.ModId, "SetAlertsEnabled", SetAlertsEnabled));
             AddBinding(new TriggerBinding<int, int>(Mod.ModId, "SetPanelPosition", SetPanelPosition));
+        }
+
+        protected override void OnUpdate()
+        {
+            base.OnUpdate();
+
+            World world = World.DefaultGameObjectInjectionWorld;
+
+            if (world == null || !world.IsCreated)
+            {
+                PublishEmptySnapshot();
+                return;
+            }
+
+            SchedulerSystem scheduler =
+                world.GetExistingSystemManaged<SchedulerSystem>();
+
+            if (scheduler == null || !scheduler.IsActive ||
+                scheduler.CurrentSnapshot == null)
+            {
+                PublishEmptySnapshot();
+                return;
+            }
+
+            SchedulerSnapshot snapshot = scheduler.CurrentSnapshot;
+
+            UpdateBinding(m_ElapsedSecondsBinding, ToElapsedSeconds(snapshot.Elapsed));
+            UpdateBinding(
+                m_TimeUntilDeadlineSecondsBinding,
+                ToRemainingSeconds(snapshot.TimeUntilDeadline));
+            UpdateBinding(
+                m_TimeUntilNextAlertSecondsBinding,
+                ToRemainingSeconds(snapshot.TimeUntilNextAlert));
+            UpdateBinding(m_WarningLevelBinding, snapshot.WarningLevel);
+            UpdateBinding(m_AlertVisibleBinding, snapshot.AlertVisible);
+            UpdateBinding(m_IsSnoozedBinding, snapshot.IsSnoozed);
+        }
+
+        private void PublishEmptySnapshot()
+        {
+            UpdateBinding(m_ElapsedSecondsBinding, -1);
+            UpdateBinding(m_TimeUntilDeadlineSecondsBinding, -1);
+            UpdateBinding(m_TimeUntilNextAlertSecondsBinding, -1);
+            UpdateBinding(m_WarningLevelBinding, 0);
+            UpdateBinding(m_AlertVisibleBinding, false);
+            UpdateBinding(m_IsSnoozedBinding, false);
+        }
+
+        private static int ToElapsedSeconds(TimeSpan value)
+        {
+            if (value <= TimeSpan.Zero)
+                return 0;
+
+            return (int)Math.Min(int.MaxValue, Math.Floor(value.TotalSeconds));
+        }
+
+        private static int ToRemainingSeconds(TimeSpan value)
+        {
+            if (value <= TimeSpan.Zero)
+                return 0;
+
+            return (int)Math.Min(int.MaxValue, Math.Ceiling(value.TotalSeconds));
+        }
+
+        private static void UpdateBinding<T>(ValueBinding<T> binding, T value)
+        {
+            if (binding != null && !Equals(binding.value, value))
+                binding.Update(value);
         }
 
         private void TogglePanel()
@@ -67,7 +151,7 @@ namespace ActiveSaveScheduler.Systems
 
         public void SetAlertsActive(bool active)
         {
-            m_AlertsActiveBinding?.Update(active);
+            UpdateBinding(m_AlertsActiveBinding, active);
         }
 
         private void SetPanelPosition(int x, int y)
@@ -85,9 +169,9 @@ namespace ActiveSaveScheduler.Systems
             setting.PanelPositionX = x;
             setting.PanelPositionY = y;
 
-            m_PositionXBinding.Update(x);
-            m_PositionYBinding.Update(y);
-            m_PositionSetBinding.Update(true);
+            UpdateBinding(m_PositionXBinding, x);
+            UpdateBinding(m_PositionYBinding, y);
+            UpdateBinding(m_PositionSetBinding, true);
 
             setting.ApplyAndSave();
         }

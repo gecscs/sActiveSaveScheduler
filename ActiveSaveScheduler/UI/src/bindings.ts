@@ -1,3 +1,4 @@
+
 import { bindValue } from "cs2/api";
 
 export const CHANNEL = "ActiveSaveScheduler";
@@ -7,3 +8,10 @@ export const panelPositionX$ = bindValue<number>(CHANNEL, "PanelPositionX", 0);
 export const panelPositionY$ = bindValue<number>(CHANNEL, "PanelPositionY", 0);
 export const panelPositionSet$ = bindValue<boolean>(CHANNEL, "PanelPositionSet", false);
 export const alertsActive$ = bindValue<boolean>(CHANNEL, "AlertsActive", false);
+
+export const elapsedSeconds$ = bindValue<number>(CHANNEL, "ElapsedSeconds", -1);
+export const timeUntilDeadlineSeconds$ = bindValue<number>(CHANNEL, "TimeUntilDeadlineSeconds", -1);
+export const timeUntilNextAlertSeconds$ = bindValue<number>(CHANNEL, "TimeUntilNextAlertSeconds", -1);
+export const warningLevel$ = bindValue<number>(CHANNEL, "WarningLevel", 0);
+export const alertVisible$ = bindValue<boolean>(CHANNEL, "AlertVisible", false);
+export const isSnoozed$ = bindValue<boolean>(CHANNEL, "IsSnoozed", false);

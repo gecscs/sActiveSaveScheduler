@@ -32,6 +32,7 @@
     padding-right: 8rem;
     cursor: grab;
     user-select: none;
+    //border-bottom: 1rem solid var(--menuBorderColor);
 }
 
 .dragging {
@@ -50,9 +51,54 @@
 }
 
 .body {
-    min-height: 72rem;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10rem;
     padding-top: 12rem;
     padding-bottom: 12rem;
     padding-left: 12rem;
     padding-right: 12rem;
+}
+
+.statusRow {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8rem;
+}
+
+.statusLabel {
+    font-weight: 600;
+}
+
+.warning {
+    font-size: var(--fontSizeXS);
+    font-weight: 600;
+}
+
+.infoRow {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8rem;
+}
+
+.value {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}
+
+.alertStatus {
+    font-weight: 600;
+}
+
+.actions {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    padding-top: 6rem;
+    //border-top: 1rem solid var(--menuBorderColor);
 }

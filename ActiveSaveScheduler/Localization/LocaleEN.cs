@@ -64,6 +64,16 @@ namespace ActiveSaveScheduler.Localization
 
                 { "ActiveSaveScheduler.UI.ActivateAlerts", "Activate Alerts" },
                 { "ActiveSaveScheduler.UI.DeactivateAlerts", "Deactivate Alerts" },
+                { "ActiveSaveScheduler.UI.StatusActive", "Alerts active" },
+                { "ActiveSaveScheduler.UI.StatusInactive", "Alerts inactive" },
+                { "ActiveSaveScheduler.UI.Elapsed", "Time since last save" },
+                { "ActiveSaveScheduler.UI.TimeUntilLimit", "Time until limit" },
+                { "ActiveSaveScheduler.UI.NextAlert", "Next alert" },
+                { "ActiveSaveScheduler.UI.AlertAvailable", "An alert is ready" },
+                { "ActiveSaveScheduler.UI.Snoozed", "Alerts snoozed" },
+                { "ActiveSaveScheduler.UI.WarningLevel1", "Warning level 1" },
+                { "ActiveSaveScheduler.UI.WarningLevel2", "Warning level 2" },
+                { "ActiveSaveScheduler.UI.WarningLevel3", "Warning level 3" },
             };
         }
 
