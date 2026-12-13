@@ -6,15 +6,16 @@ using Game.Settings;
 namespace ActiveSaveScheduler
 {
     [FileLocation(nameof(ActiveSaveScheduler))]
-    [SettingsUIGroupOrder(kTimingGroup, kWarningGroup, kAutomationGroup)]
-    [SettingsUIShowGroupName(kTimingGroup, kWarningGroup, kAutomationGroup)]
+    [SettingsUIGroupOrder(kGeneralGroup, kTimingGroup, kWarningGroup, kAutomationGroup)]
+    [SettingsUIShowGroupName(kGeneralGroup, kTimingGroup, kWarningGroup, kAutomationGroup)]
     public class Setting : ModSetting
     {
         public const string kSection = "Main";
 
+        public const string kGeneralGroup = "General";
         public const string kTimingGroup = "Timing";
         public const string kWarningGroup = "Warnings";
-        public const string kAutomationGroup = "Automation";
+        public const string kAutomationGroup = "Scheduler and automation";
 
         public const int UnsetPanelPosition = int.MinValue;
 
@@ -24,8 +25,16 @@ namespace ActiveSaveScheduler
         private int m_WarningLevel2Interval = 3;
         private int m_WarningLevel3Interval = 5;
 
-        // Persisted panel placement. The sentinel indicates that no position
-        // has been saved yet.
+        private bool HideInternalState() => true;
+
+        // Persisted activation preference, controlled by the custom UI.
+        [SettingsUISection(kSection, kGeneralGroup)]
+        public bool AlertsEnabled { get; set; } = true;
+
+        // Stores the vanilla autosave state temporarily replaced by this mod.
+        [SettingsUIHideByCondition(typeof(Setting), nameof(HideInternalState))]
+        public bool VanillaAutoSaveWasEnabled { get; set; }
+
         public int PanelPositionX { get; set; } = UnsetPanelPosition;
         public int PanelPositionY { get; set; } = UnsetPanelPosition;
 
@@ -36,8 +45,6 @@ namespace ActiveSaveScheduler
         public Setting(IMod mod) : base(mod)
         {
         }
-
-        // Timing
 
         [SettingsUISlider(min = 1, max = 120, step = 1, scalarMultiplier = 1)]
         [SettingsUISection(kSection, kTimingGroup)]
@@ -75,8 +82,6 @@ namespace ActiveSaveScheduler
             }
         }
 
-        // Warning escalation thresholds
-
         [SettingsUISlider(min = 2, max = 11, step = 1, scalarMultiplier = 1)]
         [SettingsUISection(kSection, kWarningGroup)]
         public int WarningLevel2Interval
@@ -108,10 +113,11 @@ namespace ActiveSaveScheduler
             }
         }
 
-        // Automatic saving
-
         [SettingsUISection(kSection, kAutomationGroup)]
         public bool AutoSaveAtLimit { get; set; } = true;
+
+        [SettingsUISection(kSection, kAutomationGroup)]
+        public bool RestoreAlertsState { get; set; } = true;
 
         public override void SetDefaults()
         {
@@ -120,16 +126,16 @@ namespace ActiveSaveScheduler
             m_AllowedIntervals = 6;
             m_WarningLevel2Interval = 3;
             m_WarningLevel3Interval = 5;
+
             AutoSaveAtLimit = true;
+            AlertsEnabled = true;
+            VanillaAutoSaveWasEnabled = false;
+            RestoreAlertsState = true;
 
             PanelPositionX = UnsetPanelPosition;
             PanelPositionY = UnsetPanelPosition;
         }
 
-        /// <summary>
-        /// Repairs values loaded from disk and guarantees a valid configuration.
-        /// Returns true if any value had to be changed.
-        /// </summary>
         public bool ValidateAndNormalize()
         {
             if (m_AlertIntervalMinutes == 0 &&

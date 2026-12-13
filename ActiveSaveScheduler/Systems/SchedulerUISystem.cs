@@ -1,11 +1,13 @@
+
 using Colossal.UI.Binding;
 using Game;
 using Game.UI;
+using Unity.Entities;
 
 namespace ActiveSaveScheduler.Systems
 {
     /// <summary>
-    /// Exposes the panel shell state to the Cohtml UI and persists its position.
+    /// Exposes panel state and scheduler activation to the Cohtml UI.
     /// </summary>
     public sealed partial class SchedulerUISystem : UISystemBase
     {
@@ -13,12 +15,14 @@ namespace ActiveSaveScheduler.Systems
         private ValueBinding<int> m_PositionXBinding;
         private ValueBinding<int> m_PositionYBinding;
         private ValueBinding<bool> m_PositionSetBinding;
+        private ValueBinding<bool> m_AlertsActiveBinding;
 
         protected override void OnCreate()
         {
             base.OnCreate();
 
             Setting setting = Mod.Settings;
+
             if (setting == null)
             {
                 Mod.log.Error("SchedulerUISystem created before mod settings were initialized.");
@@ -30,8 +34,10 @@ namespace ActiveSaveScheduler.Systems
             m_PositionXBinding = AddValueBinding("PanelPositionX", setting.PanelPositionX);
             m_PositionYBinding = AddValueBinding("PanelPositionY", setting.PanelPositionY);
             m_PositionSetBinding = AddValueBinding("PanelPositionSet", setting.PanelPositionSet);
+            m_AlertsActiveBinding = AddValueBinding("AlertsActive", setting.AlertsEnabled);
 
             AddBinding(new TriggerBinding(Mod.ModId, "TogglePanel", TogglePanel));
+            AddBinding(new TriggerBinding<bool>(Mod.ModId, "SetAlertsEnabled", SetAlertsEnabled));
             AddBinding(new TriggerBinding<int, int>(Mod.ModId, "SetPanelPosition", SetPanelPosition));
         }
 
@@ -40,14 +46,40 @@ namespace ActiveSaveScheduler.Systems
             m_PanelOpenBinding.Update(!m_PanelOpenBinding.value);
         }
 
+        private void SetAlertsEnabled(bool enabled)
+        {
+            World world = World.DefaultGameObjectInjectionWorld;
+
+            if (world == null || !world.IsCreated)
+                return;
+
+            SchedulerSystem scheduler =
+                world.GetExistingSystemManaged<SchedulerSystem>();
+
+            if (scheduler == null)
+            {
+                Mod.log.Error("SchedulerSystem is unavailable; Alerts activation could not be changed.");
+                return;
+            }
+
+            scheduler.SetAlertsEnabled(enabled);
+        }
+
+        public void SetAlertsActive(bool active)
+        {
+            m_AlertsActiveBinding?.Update(active);
+        }
+
         private void SetPanelPosition(int x, int y)
         {
             Setting setting = Mod.Settings;
+
             if (setting == null)
                 return;
 
             if (setting.PanelPositionSet &&
-                setting.PanelPositionX == x && setting.PanelPositionY == y)
+                setting.PanelPositionX == x &&
+                setting.PanelPositionY == y)
                 return;
 
             setting.PanelPositionX = x;
@@ -57,8 +89,6 @@ namespace ActiveSaveScheduler.Systems
             m_PositionYBinding.Update(y);
             m_PositionSetBinding.Update(true);
 
-            // Called once at the end of a drag, not during pointer movement.
-            // SchedulerSystem filters non-scheduling settings changes.
             setting.ApplyAndSave();
         }
 

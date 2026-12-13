@@ -4,15 +4,23 @@ import { trigger, useValue } from "cs2/api";
 import { useLocalization } from "cs2/l10n";
 import { Portal, Button } from "cs2/ui";
 
-import { CHANNEL, panelOpen$ } from "../../bindings";
+import {
+    CHANNEL,
+    panelOpen$,
+    alertsActive$
+} from "../../bindings";
+
 import { usePanelDrag } from "./usePanelDrag";
 import * as styles from "./SchedulerPanel.module.scss";
 
 const TITLE_KEY = "ActiveSaveScheduler.UI.Title";
+const ACTIVATE_KEY = "ActiveSaveScheduler.UI.ActivateAlerts";
+const DEACTIVATE_KEY = "ActiveSaveScheduler.UI.DeactivateAlerts";
 
 const SchedulerPanel = () => {
     const localization = useLocalization();
     const open = useValue(panelOpen$);
+    const alertsActive = useValue(alertsActive$);
 
     const {
         panelRef,
@@ -24,6 +32,8 @@ const SchedulerPanel = () => {
     if (!open) {
         return null;
     }
+
+    const activationLabel = alertsActive ? DEACTIVATE_KEY : ACTIVATE_KEY;
 
     return (
         <Portal>
@@ -57,7 +67,15 @@ const SchedulerPanel = () => {
                     </div>
                 </div>
 
-                <div className={styles.body} />
+                <div className={styles.body}>
+                    <Button
+                        onSelect={() =>
+                            trigger(CHANNEL, "SetAlertsEnabled", !alertsActive)
+                        }
+                    >
+                        {localization.translate(activationLabel) ?? activationLabel}
+                    </Button>
+                </div>
             </div>
         </Portal>
     );

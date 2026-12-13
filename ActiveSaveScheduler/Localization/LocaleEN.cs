@@ -1,13 +1,9 @@
-﻿using Colossal;
+﻿
+using Colossal;
 using System.Collections.Generic;
 
 namespace ActiveSaveScheduler.Localization
 {
-    /// <summary>
-    /// English localization source.
-    /// Keep translated, user-facing text in localization sources rather than
-    /// in settings, scheduler, or UI implementation code.
-    /// </summary>
     public sealed class LocaleEN : IDictionarySource
     {
         private readonly Setting m_Setting;
@@ -23,21 +19,20 @@ namespace ActiveSaveScheduler.Localization
         {
             return new Dictionary<string, string>
             {
-                // Mod and section
-
                 { m_Setting.GetSettingsLocaleID(), "Active Save Scheduler" },
                 { "ActiveSaveScheduler.UI.Title", "Active Save Scheduler" },
                 { "ActiveSaveScheduler.UI.OpenPanel", "Open Active Save Scheduler" },
                 { "ActiveSaveScheduler.UI.ClosePanel", "Close" },
                 { m_Setting.GetOptionTabLocaleID(Setting.kSection), "General" },
 
-                // Groups
-
+                { m_Setting.GetOptionGroupLocaleID(Setting.kGeneralGroup), "General" },
                 { m_Setting.GetOptionGroupLocaleID(Setting.kTimingGroup), "Timing" },
                 { m_Setting.GetOptionGroupLocaleID(Setting.kWarningGroup), "Warning escalation" },
-                { m_Setting.GetOptionGroupLocaleID(Setting.kAutomationGroup), "Automatic saving" },
+                { m_Setting.GetOptionGroupLocaleID(Setting.kAutomationGroup), "Scheduler and automation" },
 
-                // Timing settings
+                { m_Setting.GetOptionLabelLocaleID(nameof(Setting.AlertsEnabled)), "Enable Alerts" },
+                { m_Setting.GetOptionDescLocaleID(nameof(Setting.AlertsEnabled)),
+                    "Enable or disable the mod's save alerts and automatic-save scheduling. This will affect the automatic save behavior by disabling it when this is enabled and returning to its previous state when disabled." },
 
                 { m_Setting.GetOptionLabelLocaleID(nameof(Setting.AlertIntervalMinutes)), "Alert interval (minutes)" },
                 { m_Setting.GetOptionDescLocaleID(nameof(Setting.AlertIntervalMinutes)),
@@ -51,8 +46,6 @@ namespace ActiveSaveScheduler.Localization
                 { m_Setting.GetOptionDescLocaleID(nameof(Setting.AllowedIntervals)),
                     "Number of alert intervals allowed before the automatic-save deadline." },
 
-                // Warning thresholds
-
                 { m_Setting.GetOptionLabelLocaleID(nameof(Setting.WarningLevel2Interval)), "Warning level 2 starts at interval" },
                 { m_Setting.GetOptionDescLocaleID(nameof(Setting.WarningLevel2Interval)),
                     "The interval at which the warning changes to level 2." },
@@ -61,11 +54,16 @@ namespace ActiveSaveScheduler.Localization
                 { m_Setting.GetOptionDescLocaleID(nameof(Setting.WarningLevel3Interval)),
                     "The interval at which the warning changes to level 3." },
 
-                // Automatic saving
-
                 { m_Setting.GetOptionLabelLocaleID(nameof(Setting.AutoSaveAtLimit)), "Save automatically at the limit" },
                 { m_Setting.GetOptionDescLocaleID(nameof(Setting.AutoSaveAtLimit)),
                     "Automatically start a save when the allowed number of intervals has elapsed." },
+
+                { m_Setting.GetOptionLabelLocaleID(nameof(Setting.RestoreAlertsState)), "Restore Alerts state on game load" },
+                { m_Setting.GetOptionDescLocaleID(nameof(Setting.RestoreAlertsState)),
+                    "When enabled, Alerts resume in the state they were in during the previous session. When disabled, Alerts start deactivated whenever a game is loaded." },
+
+                { "ActiveSaveScheduler.UI.ActivateAlerts", "Activate Alerts" },
+                { "ActiveSaveScheduler.UI.DeactivateAlerts", "Deactivate Alerts" },
             };
         }
 
