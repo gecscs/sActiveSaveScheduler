@@ -3,6 +3,7 @@ import React from "react";
 import { trigger, useValue } from "cs2/api";
 import { useLocalization } from "cs2/l10n";
 import { Portal, Button, Tooltip } from "cs2/ui";
+import SchedulerSettings from "./SchedulerSettings";
 
 import {
     CHANNEL,
@@ -281,7 +282,7 @@ const SchedulerPanel = () => {
                             </div>
 
                             <div className={styles.settingsContent}>
-                                {/* Settings controls will be added with their C# value bindings. */}
+                                <SchedulerSettings />
                             </div>
                         </div>
                     )}

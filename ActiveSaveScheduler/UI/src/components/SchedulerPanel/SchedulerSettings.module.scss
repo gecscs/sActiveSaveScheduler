@@ -1,0 +1,58 @@
+
+.settingsControls {
+    display: flex;
+    flex-direction: column;
+    gap: 8rem;
+    width: 100%;
+}
+
+.controlRow {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8rem;
+    min-height: 28rem;
+    width: 100%;
+}
+
+.controlLabel {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: var(--fontSizeXS);
+    color: var(--normalTextColor);
+}
+
+.stepper {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 4rem;
+}
+
+    .stepper button,
+    .controlRow > button {
+        min-width: 26rem;
+        min-height: 26rem;
+        padding: 2rem 7rem;
+        border: 1rem solid rgba(190, 195, 200, 0.22);
+        border-radius: 4rem;
+        background-color: rgba(255, 255, 255, 0.055);
+        box-shadow: none;
+        color: var(--normalTextColor);
+    }
+
+        .stepper button:hover,
+        .controlRow > button:hover {
+            background-color: rgba(255, 255, 255, 0.11);
+        }
+
+.controlValue {
+    display: inline-block;
+    min-width: 65rem;
+    text-align: center;
+    font-size: var(--fontSizeXS);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}

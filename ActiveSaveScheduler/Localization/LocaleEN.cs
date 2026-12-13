@@ -81,6 +81,17 @@ namespace ActiveSaveScheduler.Localization
                 { "ActiveSaveScheduler.UI.Snooze", "Snooze" },
                 { "ActiveSaveScheduler.UI.VanillaAutoSaveOn", "autosave: On" },
                 { "ActiveSaveScheduler.UI.VanillaAutoSaveOff", "autosave: Off" },
+
+                { "ActiveSaveScheduler.UI.SettingsAlertInterval", "Alert interval" },
+                { "ActiveSaveScheduler.UI.SettingsSnoozeDuration", "Snooze duration" },
+                { "ActiveSaveScheduler.UI.SettingsAllowedIntervals", "Allowed intervals" },
+                { "ActiveSaveScheduler.UI.SettingsAutoSaveAtLimit", "Automatic save at limit" },
+                { "ActiveSaveScheduler.UI.SettingsMinutes", "min" },
+                { "ActiveSaveScheduler.UI.SettingsIntervalsUnit", "intervals" },
+                { "ActiveSaveScheduler.UI.SettingsDecrease", "Decrease value" },
+                { "ActiveSaveScheduler.UI.SettingsIncrease", "Increase value" },
+                { "ActiveSaveScheduler.UI.SettingsOn", "On" },
+                { "ActiveSaveScheduler.UI.SettingsOff", "Off" },
             };
         }
 

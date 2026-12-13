@@ -18,6 +18,11 @@ namespace ActiveSaveScheduler.Systems
         private ValueBinding<bool> m_AlertsActiveBinding;
         private ValueBinding<bool> m_AutoSaveActiveBinding;
 
+        private ValueBinding<int> m_AlertIntervalMinutesBinding;
+        private ValueBinding<int> m_SnoozeDurationMinutesBinding;
+        private ValueBinding<int> m_AllowedIntervalsBinding;
+        private ValueBinding<bool> m_AutoSaveAtLimitBinding;
+
         private ValueBinding<int> m_ElapsedSecondsBinding;
         private ValueBinding<int> m_TimeUntilDeadlineSecondsBinding;
         private ValueBinding<int> m_TimeUntilNextAlertSecondsBinding;
@@ -30,6 +35,7 @@ namespace ActiveSaveScheduler.Systems
             base.OnCreate();
 
             Setting setting = Mod.Settings;
+
             if (setting == null)
             {
                 Mod.log.Error("SchedulerUISystem created before mod settings were initialized.");
@@ -47,6 +53,22 @@ namespace ActiveSaveScheduler.Systems
                 "AutoSaveActive",
                 SharedSettings.instance.general.autoSave);
 
+            m_AlertIntervalMinutesBinding = AddValueBinding(
+                "AlertIntervalMinutes",
+                setting.AlertIntervalMinutes);
+
+            m_SnoozeDurationMinutesBinding = AddValueBinding(
+                "SnoozeDurationMinutes",
+                setting.SnoozeDurationMinutes);
+
+            m_AllowedIntervalsBinding = AddValueBinding(
+                "AllowedIntervals",
+                setting.AllowedIntervals);
+
+            m_AutoSaveAtLimitBinding = AddValueBinding(
+                "AutoSaveAtLimit",
+                setting.AutoSaveAtLimit);
+
             m_ElapsedSecondsBinding = AddValueBinding("ElapsedSeconds", -1);
             m_TimeUntilDeadlineSecondsBinding = AddValueBinding("TimeUntilDeadlineSeconds", -1);
             m_TimeUntilNextAlertSecondsBinding = AddValueBinding("TimeUntilNextAlertSeconds", -1);
@@ -57,19 +79,40 @@ namespace ActiveSaveScheduler.Systems
             AddBinding(new TriggerBinding(Mod.ModId, "TogglePanel", TogglePanel));
             AddBinding(new TriggerBinding<bool>(Mod.ModId, "SetAlertsEnabled", SetAlertsEnabled));
             AddBinding(new TriggerBinding<int, int>(Mod.ModId, "SetPanelPosition", SetPanelPosition));
+
+            AddBinding(new TriggerBinding<int>(
+                Mod.ModId, "SetAlertIntervalMinutes", SetAlertIntervalMinutes));
+
+            AddBinding(new TriggerBinding<int>(
+                Mod.ModId, "SetSnoozeDurationMinutes", SetSnoozeDurationMinutes));
+
+            AddBinding(new TriggerBinding<int>(
+                Mod.ModId, "SetAllowedIntervals", SetAllowedIntervals));
+
+            AddBinding(new TriggerBinding<bool>(
+                Mod.ModId, "SetAutoSaveAtLimit", SetAutoSaveAtLimit));
         }
 
         protected override void OnUpdate()
         {
             base.OnUpdate();
 
-            // Always publish the actual vanilla autosave setting,
-            // regardless of whether the scheduler is active.
-            UpdateBinding(
-                m_AutoSaveActiveBinding,
-                SharedSettings.instance.general.autoSave);
+            Setting setting = Mod.Settings;
+
+            if (setting != null)
+            {
+                UpdateBinding(
+                    m_AutoSaveActiveBinding,
+                    SharedSettings.instance.general.autoSave);
+
+                UpdateBinding(m_AlertIntervalMinutesBinding, setting.AlertIntervalMinutes);
+                UpdateBinding(m_SnoozeDurationMinutesBinding, setting.SnoozeDurationMinutes);
+                UpdateBinding(m_AllowedIntervalsBinding, setting.AllowedIntervals);
+                UpdateBinding(m_AutoSaveAtLimitBinding, setting.AutoSaveAtLimit);
+            }
 
             World world = World.DefaultGameObjectInjectionWorld;
+
             if (world == null || !world.IsCreated)
             {
                 PublishEmptySnapshot();
@@ -79,7 +122,8 @@ namespace ActiveSaveScheduler.Systems
             SchedulerSystem scheduler =
                 world.GetExistingSystemManaged<SchedulerSystem>();
 
-            if (scheduler == null || !scheduler.IsActive ||
+            if (scheduler == null ||
+                !scheduler.IsActive ||
                 scheduler.CurrentSnapshot == null)
             {
                 PublishEmptySnapshot();
@@ -89,10 +133,14 @@ namespace ActiveSaveScheduler.Systems
             SchedulerSnapshot snapshot = scheduler.CurrentSnapshot;
 
             UpdateBinding(m_ElapsedSecondsBinding, ToElapsedSeconds(snapshot.Elapsed));
-            UpdateBinding(m_TimeUntilDeadlineSecondsBinding,
+            UpdateBinding(
+                m_TimeUntilDeadlineSecondsBinding,
                 ToRemainingSeconds(snapshot.TimeUntilDeadline));
-            UpdateBinding(m_TimeUntilNextAlertSecondsBinding,
+
+            UpdateBinding(
+                m_TimeUntilNextAlertSecondsBinding,
                 ToRemainingSeconds(snapshot.TimeUntilNextAlert));
+
             UpdateBinding(m_WarningLevelBinding, snapshot.WarningLevel);
             UpdateBinding(m_AlertVisibleBinding, snapshot.AlertVisible);
             UpdateBinding(m_IsSnoozedBinding, snapshot.IsSnoozed);
@@ -110,13 +158,17 @@ namespace ActiveSaveScheduler.Systems
 
         private static int ToElapsedSeconds(TimeSpan value)
         {
-            if (value <= TimeSpan.Zero) return 0;
+            if (value <= TimeSpan.Zero)
+                return 0;
+
             return (int)Math.Min(int.MaxValue, Math.Floor(value.TotalSeconds));
         }
 
         private static int ToRemainingSeconds(TimeSpan value)
         {
-            if (value <= TimeSpan.Zero) return 0;
+            if (value <= TimeSpan.Zero)
+                return 0;
+
             return (int)Math.Min(int.MaxValue, Math.Ceiling(value.TotalSeconds));
         }
 
@@ -134,7 +186,9 @@ namespace ActiveSaveScheduler.Systems
         private void SetAlertsEnabled(bool enabled)
         {
             World world = World.DefaultGameObjectInjectionWorld;
-            if (world == null || !world.IsCreated) return;
+
+            if (world == null || !world.IsCreated)
+                return;
 
             SchedulerSystem scheduler =
                 world.GetExistingSystemManaged<SchedulerSystem>();
@@ -146,6 +200,67 @@ namespace ActiveSaveScheduler.Systems
             }
 
             scheduler.SetAlertsEnabled(enabled);
+        }
+
+        private void SetAlertIntervalMinutes(int value)
+        {
+            Setting setting = Mod.Settings;
+
+            if (setting == null)
+                return;
+
+            int previousValue = setting.AlertIntervalMinutes;
+            setting.AlertIntervalMinutes = value;
+
+            if (setting.AlertIntervalMinutes != previousValue)
+                setting.ApplyAndSave();
+        }
+
+        private void SetSnoozeDurationMinutes(int value)
+        {
+            Setting setting = Mod.Settings;
+
+            if (setting == null)
+                return;
+
+            int previousValue = setting.SnoozeDurationMinutes;
+            setting.SnoozeDurationMinutes = value;
+
+            if (setting.SnoozeDurationMinutes != previousValue)
+                setting.ApplyAndSave();
+        }
+
+        private void SetAllowedIntervals(int value)
+        {
+            Setting setting = Mod.Settings;
+
+            if (setting == null)
+                return;
+
+            int previousValue = setting.AllowedIntervals;
+            int previousWarningLevel2 = setting.WarningLevel2Interval;
+            int previousWarningLevel3 = setting.WarningLevel3Interval;
+
+            // The existing property setter also adjusts both warning thresholds.
+            setting.AllowedIntervals = value;
+
+            if (setting.AllowedIntervals != previousValue ||
+                setting.WarningLevel2Interval != previousWarningLevel2 ||
+                setting.WarningLevel3Interval != previousWarningLevel3)
+            {
+                setting.ApplyAndSave();
+            }
+        }
+
+        private void SetAutoSaveAtLimit(bool value)
+        {
+            Setting setting = Mod.Settings;
+
+            if (setting == null || setting.AutoSaveAtLimit == value)
+                return;
+
+            setting.AutoSaveAtLimit = value;
+            setting.ApplyAndSave();
         }
 
         public void SetAlertsActive(bool active)
@@ -161,7 +276,9 @@ namespace ActiveSaveScheduler.Systems
         private void SetPanelPosition(int x, int y)
         {
             Setting setting = Mod.Settings;
-            if (setting == null) return;
+
+            if (setting == null)
+                return;
 
             if (setting.PanelPositionSet &&
                 setting.PanelPositionX == x &&
