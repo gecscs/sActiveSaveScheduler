@@ -5,6 +5,7 @@ const MOD = require("./mod.json");
 const MiniCssExtractPlugin = require("mini-css-extract-plugin");
 const TerserPlugin = require("terser-webpack-plugin");
 const sass = require("sass");
+const { CSSPresencePlugin } = require("./tools/css-presence");
 
 const userDataPath = process.env.CSII_USERDATAPATH;
 
@@ -165,6 +166,7 @@ module.exports = {
 
     plugins: [
         new MiniCssExtractPlugin(),
+        new CSSPresencePlugin(),
         new UIModuleMetadataPlugin()
     ]
 };

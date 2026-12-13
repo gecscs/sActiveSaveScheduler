@@ -74,4 +74,11 @@
 	  <Folder Include="Systems\" />
 	</ItemGroup>
 
+	<Target Name="BuildUI" BeforeTargets="Build">
+		<Exec
+			WorkingDirectory="$(ProjectDir)UI"
+			Command="npm run build"
+    />
+	</Target>
+
 </Project>

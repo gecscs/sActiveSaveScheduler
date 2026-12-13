@@ -1,0 +1,53 @@
+.panel {
+    position: fixed;
+    top: 96rem;
+    right: 16rem;
+    z-index: 1000;
+    width: 320rem;
+    min-width: 280rem;
+    max-width: 420rem;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    pointer-events: auto;
+    background-color: var(--panelColorDark);
+    color: var(--normalTextColor);
+    font-family: var(--fontFamily);
+    font-size: var(--fontSizeM);
+    border-top-left-radius: var(--panelRadius);
+    border-top-right-radius: var(--panelRadius);
+    border-bottom-left-radius: var(--panelRadius);
+    border-bottom-right-radius: var(--panelRadius);
+}
+
+.header {
+    min-height: 34rem;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+    padding-left: 8rem;
+    padding-right: 8rem;
+    cursor: grab;
+    user-select: none;
+}
+
+.title {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--fontSizeXS);
+    font-weight: 600;
+}
+
+.body {
+    min-height: 72rem;
+    padding-top: 12rem;
+    padding-bottom: 12rem;
+    padding-left: 12rem;
+    padding-right: 12rem;
+}

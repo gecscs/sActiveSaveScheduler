@@ -5,9 +5,18 @@ declare module "cs2/api" {
   export function trigger(channel: string, name: string, ...args: unknown[]): void;
 }
 declare module "cs2/ui" {
-  import type { FC, ButtonHTMLAttributes, ReactNode } from "react";
+    import type { FC, ButtonHTMLAttributes, ReactNode, PropsWithChildren, ReactPortal } from "react";
   export const Button: FC<{ variant?: string; src?: string; onSelect?: () => void; children?: ReactNode }>;
   export const Tooltip: FC<{ tooltip: string; children?: ReactNode }>;
+    export interface IPortal {
+        ({ children }: PropsWithChildren): ReactPortal;
+        usePortalContainer: () => HTMLElement;
+        ContainerProvider: React.FC<{
+            children: React.ReactElement;
+        }>;
+    }
+
+    export const Portal: IPortal;
 }
 declare module "cs2/modding" {
   import type { ComponentType } from "react";
@@ -22,9 +31,9 @@ declare module "cs2/l10n" {
   export function useLocalization(): Localization;
 }
 declare module "*.module.scss" {
-    export const body: string;
-    export const header: string;
     export const panel: string;
+    export const header: string;
     export const title: string;
+    export const body: string;
 }
 declare module "*.svg" { const src: string; export default src; }
