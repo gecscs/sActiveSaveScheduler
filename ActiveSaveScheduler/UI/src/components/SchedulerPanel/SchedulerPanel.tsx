@@ -2,7 +2,7 @@
 import React from "react";
 import { trigger, useValue } from "cs2/api";
 import { useLocalization } from "cs2/l10n";
-import { Portal, Button } from "cs2/ui";
+import { Portal, Button, Tooltip } from "cs2/ui";
 
 import {
     CHANNEL,
@@ -22,41 +22,39 @@ import * as styles from "./SchedulerPanel.module.scss";
 const TITLE_KEY = "ActiveSaveScheduler.UI.Title";
 const ACTIVATE_KEY = "ActiveSaveScheduler.UI.ActivateAlerts";
 const DEACTIVATE_KEY = "ActiveSaveScheduler.UI.DeactivateAlerts";
-
 const STATUS_ACTIVE_KEY = "ActiveSaveScheduler.UI.StatusActive";
 const STATUS_INACTIVE_KEY = "ActiveSaveScheduler.UI.StatusInactive";
-const ELAPSED_KEY = "ActiveSaveScheduler.UI.Elapsed";
+const CURRENT_CYCLE_KEY = "ActiveSaveScheduler.UI.CurrentCycle";
 const DEADLINE_KEY = "ActiveSaveScheduler.UI.TimeUntilLimit";
 const NEXT_ALERT_KEY = "ActiveSaveScheduler.UI.NextAlert";
-const ALERT_AVAILABLE_KEY = "ActiveSaveScheduler.UI.AlertAvailable";
-const SNOOZED_KEY = "ActiveSaveScheduler.UI.Snoozed";
-const WARNING_LEVEL_KEYS = [
-    "",
-    "ActiveSaveScheduler.UI.WarningLevel1",
-    "ActiveSaveScheduler.UI.WarningLevel2",
-    "ActiveSaveScheduler.UI.WarningLevel3"
-];
+const EXPAND_KEY = "ActiveSaveScheduler.UI.ExpandTimers";
+const COLLAPSE_KEY = "ActiveSaveScheduler.UI.CollapseTimers";
+const SETTINGS_KEY = "ActiveSaveScheduler.UI.Settings";
+const CLOSE_SETTINGS_KEY = "ActiveSaveScheduler.UI.CloseSettings";
+const SAVE_KEY = "ActiveSaveScheduler.UI.Save";
+const SNOOZE_KEY = "ActiveSaveScheduler.UI.Snooze";
+const CLOSE_PANEL_KEY = "ActiveSaveScheduler.UI.ClosePanel";
 
 const formatDuration = (totalSeconds: number): string => {
-    if (totalSeconds < 0) {
-        return "—";
-    }
+    if (totalSeconds < 0) return "—";
 
     const hours = Math.floor(totalSeconds / 3600);
     const minutes = Math.floor((totalSeconds % 3600) / 60);
     const seconds = totalSeconds % 60;
 
     return [hours, minutes, seconds]
-        .map((value) => value.toString().padStart(2, "0"))
+        .map(value => value.toString().padStart(2, "0"))
         .join(":");
 };
 
 const SchedulerPanel = () => {
     const localization = useLocalization();
 
+    const [detailsExpanded, setDetailsExpanded] = React.useState(false);
+    const [settingsExpanded, setSettingsExpanded] = React.useState(false);
+
     const open = useValue(panelOpen$);
     const alertsActive = useValue(alertsActive$);
-
     const elapsedSeconds = useValue(elapsedSeconds$);
     const timeUntilDeadlineSeconds = useValue(timeUntilDeadlineSeconds$);
     const timeUntilNextAlertSeconds = useValue(timeUntilNextAlertSeconds$);
@@ -71,39 +69,29 @@ const SchedulerPanel = () => {
         handleDragStart
     } = usePanelDrag();
 
-    if (!open) {
-        return null;
-    }
-
     const translate = (key: string) =>
         localization.translate(key) ?? key;
 
-    const activationLabel = alertsActive ? DEACTIVATE_KEY : ACTIVATE_KEY;
+    if (!open) return null;
 
-    const statusLabel = alertsActive
+    const warningClass =
+        warningLevel === 1 ? styles.warningLevel1 :
+        warningLevel === 2 ? styles.warningLevel2 :
+        warningLevel >= 3 ? styles.warningLevel3 : "";
+
+    const statusKey = alertsActive
         ? STATUS_ACTIVE_KEY
         : STATUS_INACTIVE_KEY;
 
-    const warningLabel =
-        warningLevel >= 1 && warningLevel <= 3
-            ? WARNING_LEVEL_KEYS[warningLevel]
-            : null;
-
-    let alertStatusKey: string | null = null;
-
-    if (alertsActive) {
-        if (alertVisible) {
-            alertStatusKey = ALERT_AVAILABLE_KEY;
-        } else if (isSnoozed) {
-            alertStatusKey = SNOOZED_KEY;
-        }
-    }
+    const stopHeaderDrag = (event: React.MouseEvent) => {
+        event.stopPropagation();
+    };
 
     return (
         <Portal>
             <div
                 ref={panelRef}
-                className={styles.panel}
+                className={`${styles.panel} ${warningClass}`}
                 style={{
                     transform: `translate3d(${offset.x}px, ${offset.y}px, 0)`
                 }}
@@ -116,43 +104,108 @@ const SchedulerPanel = () => {
                         {translate(TITLE_KEY)}
                     </span>
 
-                    <div onMouseDown={(event) => event.stopPropagation()}>
-                        <Button
-                            variant="icon"
-                            onSelect={() => trigger(CHANNEL, "TogglePanel")}
-                        >
-                            <div
-                                className="tinted-icon_iKo icon_PhD"
-                                style={{
-                                    maskImage: "url(Media/Glyphs/Close.svg)"
-                                }}
-                            />
-                        </Button>
+                    <div
+                        className={styles.headerActions}
+                        onMouseDown={stopHeaderDrag}
+                    >
+                        <Tooltip tooltip={translate(SETTINGS_KEY)}>
+                            <button
+                                type="button"
+                                className={`button_bvQ ${styles.iconButton}`}
+                                title={translate(SETTINGS_KEY)}
+                                onClick={() => setSettingsExpanded(value => !value)}
+                            >
+                                <div
+                                    className={`tinted-icon_iKo icon_PhD ${styles.iconGlyph}`}
+                                    style={{
+                                        maskImage: "url(Media/Game/Icons/NewUI/Maintenance.svg)"
+                                    }}
+                                />
+                            </button>
+                        </Tooltip>
+
+                        <Tooltip tooltip={translate(CLOSE_PANEL_KEY)}>
+                            <button
+                                type="button"
+                                className={`button_bvQ close-button_wKK ${styles.iconButton}`}
+                                title={translate(CLOSE_PANEL_KEY)}
+                                onClick={() => trigger(CHANNEL, "TogglePanel")}
+                            >
+                                <div
+                                    className={`tinted-icon_iKo icon_PhD ${styles.iconGlyph}`}
+                                    style={{
+                                        maskImage: "url(Media/Glyphs/Close.svg)"
+                                    }}
+                                />
+                            </button>
+                        </Tooltip>
                     </div>
                 </div>
 
                 <div className={styles.body}>
-                    <div className={styles.statusRow}>
-                        <span className={styles.statusLabel}>
-                            {translate(statusLabel)}
-                        </span>
+                    <div className={styles.mainRow}>
+                        <div
+                            className={styles.statusToggle}
+                            onMouseDown={stopHeaderDrag}
+                        >
+                            <Tooltip
+                                tooltip={translate(
+                                    alertsActive ? DEACTIVATE_KEY : ACTIVATE_KEY
+                                )}
+                            >
+                                <Button
+                                    onSelect={() =>
+                                        trigger(
+                                            CHANNEL,
+                                            "SetAlertsEnabled",
+                                            !alertsActive
+                                        )
+                                    }
+                                >
+                                    {translate(statusKey)}
+                                </Button>
+                            </Tooltip>
+                        </div>
 
-                        {warningLabel && alertsActive && (
-                            <span className={styles.warning}>
-                                {translate(warningLabel)}
-                            </span>
+                        {alertsActive && (
+                            <div className={styles.timerGroup}>
+                                <Tooltip tooltip={translate(CURRENT_CYCLE_KEY)}>
+                                    <span className={styles.elapsedValue}>
+                                        {formatDuration(elapsedSeconds)}
+                                    </span>
+                                </Tooltip>
+
+                                <Tooltip
+                                    tooltip={translate(
+                                        detailsExpanded ? COLLAPSE_KEY : EXPAND_KEY
+                                    )}
+                                >
+                                    <button
+                                        className={`button_bvQ ${styles.iconButton}`}
+                                        title={translate(
+                                            detailsExpanded ? COLLAPSE_KEY : EXPAND_KEY
+                                        )}
+                                        onMouseDown={stopHeaderDrag}
+                                        onClick={() =>
+                                            setDetailsExpanded(value => !value)
+                                        }
+                                    >
+                                        <div
+                                            className={`tinted-icon_iKo icon_PhD ${styles.iconGlyph}`}
+                                            style={{
+                                                maskImage: detailsExpanded
+                                                    ? "url(Media/Glyphs/StrokeArrowUp.svg)"
+                                                    : "url(Media/Glyphs/StrokeArrowDown.svg)"
+                                            }}
+                                        />
+                                    </button>
+                                </Tooltip>
+                            </div>
                         )}
                     </div>
 
-                    {alertsActive && (
-                        <>
-                            <div className={styles.infoRow}>
-                                <span>{translate(ELAPSED_KEY)}</span>
-                                <span className={styles.value}>
-                                    {formatDuration(elapsedSeconds)}
-                                </span>
-                            </div>
-
+                    {alertsActive && detailsExpanded && (
+                        <div className={styles.details}>
                             <div className={styles.infoRow}>
                                 <span>{translate(DEADLINE_KEY)}</span>
                                 <span className={styles.value}>
@@ -160,30 +213,62 @@ const SchedulerPanel = () => {
                                 </span>
                             </div>
 
-                            {alertStatusKey ? (
-                                <div className={styles.alertStatus}>
-                                    {translate(alertStatusKey)}
-                                </div>
-                            ) : (
-                                <div className={styles.infoRow}>
-                                    <span>{translate(NEXT_ALERT_KEY)}</span>
-                                    <span className={styles.value}>
-                                        {formatDuration(timeUntilNextAlertSeconds)}
-                                    </span>
-                                </div>
-                            )}
-                        </>
+                            <div className={styles.infoRow}>
+                                <span>{translate(NEXT_ALERT_KEY)}</span>
+                                <span className={styles.value}>
+                                    {formatDuration(timeUntilNextAlertSeconds)}
+                                </span>
+                            </div>
+                        </div>
                     )}
 
-                    <div className={styles.actions}>
+                    <div
+                        className={styles.actions}
+                        onMouseDown={stopHeaderDrag}
+                    >
                         <Button
-                            onSelect={() =>
-                                trigger(CHANNEL, "SetAlertsEnabled", !alertsActive)
-                            }
+                            onSelect={() => trigger(CHANNEL, "SaveNow")}
                         >
-                            {translate(activationLabel)}
+                            {translate(SAVE_KEY)}
                         </Button>
+
+                        {alertsActive && alertVisible && !isSnoozed && (
+                            <Button
+                                onSelect={() =>
+                                    trigger(CHANNEL, "SnoozeAlert")
+                                }
+                            >
+                                {translate(SNOOZE_KEY)}
+                            </Button>
+                        )}
                     </div>
+
+                    {settingsExpanded && (
+                        <div className={styles.settings}>
+                            <div className={styles.settingsHeader}>
+                                <span>{translate(SETTINGS_KEY)}</span>
+
+                                <Tooltip tooltip={translate(CLOSE_SETTINGS_KEY)}>
+                                    <button
+                                        className={`button_bvQ ${styles.iconButton}`}
+                                        onMouseDown={stopHeaderDrag}
+                                        onClick={() => setSettingsExpanded(false)}
+                                    >
+                                        <div
+                                            className={`tinted-icon_iKo icon_PhD ${styles.iconGlyph}`}
+                                            style={{
+                                                maskImage: "url(Media/Glyphs/Close.svg)"
+                                            }}
+                                        />
+                                    </button>
+                                </Tooltip>
+                            </div>
+
+                            <div className={styles.settingsContent}>
+                                {/* Settings controls will be added with their C# value bindings. */}
+                            </div>
+                        </div>
+                    )}
                 </div>
             </div>
         </Portal>

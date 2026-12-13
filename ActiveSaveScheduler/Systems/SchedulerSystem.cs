@@ -95,7 +95,24 @@ namespace ActiveSaveScheduler.Systems
                 !GameManager.instance.gameMode.IsGameOrEditor())
                 return;
 
-            m_CurrentSnapshot = m_Scheduler.Update(GetNow());
+            SchedulerSnapshot previousSnapshot = m_CurrentSnapshot;
+
+            SchedulerSnapshot nextSnapshot = m_Scheduler.Update(GetNow());
+
+            m_CurrentSnapshot = nextSnapshot;
+
+            bool alertBecameVisible =
+                nextSnapshot.AlertVisible &&
+                (previousSnapshot == null || !previousSnapshot.AlertVisible);
+
+            bool warningEscalated =
+                previousSnapshot != null &&
+                nextSnapshot.WarningLevel > previousSnapshot.WarningLevel;
+
+            if (alertBecameVisible || warningEscalated)
+            {
+                OpenPanelForAttention();
+            }
 
             if (m_CurrentSnapshot.AutoSaveDue)
             {
@@ -338,5 +355,18 @@ namespace ActiveSaveScheduler.Systems
 
         private static TimeSpan GetNow() =>
             TimeSpan.FromSeconds(UnityEngine.Time.realtimeSinceStartup);
+
+        private void OpenPanelForAttention()
+        {
+            World world = World.DefaultGameObjectInjectionWorld;
+
+            if (world == null || !world.IsCreated)
+                return;
+
+            SchedulerUISystem uiSystem =
+                world.GetExistingSystemManaged<SchedulerUISystem>();
+
+            uiSystem?.OpenPanel();
+        }
     }
 }

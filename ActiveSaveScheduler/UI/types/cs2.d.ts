@@ -31,18 +31,9 @@ declare module "cs2/l10n" {
   export function useLocalization(): Localization;
 }
 declare module "*.module.scss" {
-    export const panel: string;
-    export const header: string;
-    export const dragging: string;
-    export const title: string;
-    export const body: string;
-
-    export const statusRow: string;
-    export const statusLabel: string;
-    export const warning: string;
-    export const infoRow: string;
-    export const value: string;
-    export const alertStatus: string;
-    export const actions: string;
+    const classes: {
+        readonly [key: string]: string;
+    };
+    export = classes;
 }
 declare module "*.svg" { const src: string; export default src; }

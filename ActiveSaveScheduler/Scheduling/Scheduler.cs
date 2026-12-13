@@ -68,17 +68,41 @@ namespace ActiveSaveScheduler.Scheduling
             TimeSpan deadline = TimeSpan.FromTicks(
                 m_AlertInterval.Ticks * (long)m_AllowedIntervals);
 
-            TimeSpan timeUntilNextAlert = TimeSpan.Zero;
+            TimeSpan timeUntilNextAlert;
 
-            if (!m_AlertVisible)
+            if (snoozed)
             {
-                if (snoozed)
+                timeUntilNextAlert = m_SnoozedUntil - now;
+            }
+            else
+            {
+                int nextAlertInterval = 0;
+
+                if (elapsedIntervals < 1)
                 {
-                    timeUntilNextAlert = m_SnoozedUntil - now;
+                    nextAlertInterval = 1;
                 }
-                else if (elapsed < m_AlertInterval)
+                else if (warningLevel < 2)
                 {
-                    timeUntilNextAlert = m_AlertInterval - elapsed;
+                    nextAlertInterval = m_WarningLevel2Interval;
+                }
+                else if (warningLevel < 3)
+                {
+                    nextAlertInterval = m_WarningLevel3Interval;
+                }
+
+                if (nextAlertInterval > 0)
+                {
+                    TimeSpan nextAlertTime = TimeSpan.FromTicks(
+                        m_AlertInterval.Ticks * nextAlertInterval);
+
+                    timeUntilNextAlert = nextAlertTime > elapsed
+                        ? nextAlertTime - elapsed
+                        : TimeSpan.Zero;
+                }
+                else
+                {
+                    timeUntilNextAlert = TimeSpan.Zero;
                 }
             }
 

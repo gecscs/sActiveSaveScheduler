@@ -182,5 +182,11 @@ namespace ActiveSaveScheduler.Systems
             AddBinding(binding);
             return binding;
         }
+
+        public void OpenPanel()
+        {
+            if (m_PanelOpenBinding != null && !m_PanelOpenBinding.value)
+                m_PanelOpenBinding.Update(true);
+        }
     }
 }
