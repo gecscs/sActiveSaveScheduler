@@ -191,7 +191,7 @@ const SchedulerPanel = () => {
                                         }
                                     >
                                         <div
-                                            className={`tinted-icon_iKo icon_PhD ${styles.iconGlyph}`}
+                                            className={`tinted-icon_iKo icon_PhD ${styles.arrowGlyph}`}
                                             style={{
                                                 maskImage: detailsExpanded
                                                     ? "url(Media/Glyphs/StrokeArrowUp.svg)"

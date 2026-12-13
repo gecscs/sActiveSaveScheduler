@@ -18,15 +18,13 @@ interface PanelOffset {
 interface DragState {
     pointerX: number;
     pointerY: number;
-    panelLeft: number;
-    panelTop: number;
     offsetX: number;
     offsetY: number;
-    currentOffsetX: number;
-    currentOffsetY: number;
     width: number;
     height: number;
     moved: boolean;
+    currentOffsetX: number;
+    currentOffsetY: number;
 }
 
 export const usePanelDrag = () => {
@@ -92,27 +90,37 @@ export const usePanelDrag = () => {
                 drag.moved = true;
             }
 
-            const proposedLeft = drag.panelLeft + deltaX;
-            const proposedTop = drag.panelTop + deltaY;
+            // Calculate the new offset from the original drag state.
+            let nextX = drag.offsetX + deltaX;
+            let nextY = drag.offsetY + deltaY;
 
-            const maxLeft = Math.max(0, window.innerWidth - drag.width);
-            const maxTop = Math.max(0, window.innerHeight - drag.height);
+            // Clamp the panel to the viewport.
+            const maxX = Math.max(0, window.innerWidth - drag.width);
+            const maxY = Math.max(0, window.innerHeight - drag.height);
 
-            const clampedLeft = Math.max(0, Math.min(proposedLeft, maxLeft));
-            const clampedTop = Math.max(0, Math.min(proposedTop, maxTop));
+            const initialLeft = Math.max(
+                0,
+                Math.min(window.innerWidth - drag.width,
+                    window.innerWidth - 16 - drag.width + drag.offsetX)
+            );
 
-            const nextOffsetX =
-                drag.offsetX + clampedLeft - drag.panelLeft;
+            const initialTop = 96 + drag.offsetY;
 
-            const nextOffsetY =
-                drag.offsetY + clampedTop - drag.panelTop;
+            const minOffsetX = -(window.innerWidth - 16 - drag.width);
+            const maxOffsetX = 0;
 
-            drag.currentOffsetX = nextOffsetX;
-            drag.currentOffsetY = nextOffsetY;
+            const minOffsetY = -96;
+            const maxOffsetY = window.innerHeight - drag.height - 96;
+
+            nextX = Math.max(minOffsetX, Math.min(nextX, maxOffsetX));
+            nextY = Math.max(minOffsetY, Math.min(nextY, maxOffsetY));
+
+            drag.currentOffsetX = nextX;
+            drag.currentOffsetY = nextY;
 
             setOffset({
-                x: nextOffsetX,
-                y: nextOffsetY
+                x: nextX,
+                y: nextY
             });
         };
 
@@ -146,15 +154,13 @@ export const usePanelDrag = () => {
             dragRef.current = {
                 pointerX: event.clientX,
                 pointerY: event.clientY,
-                panelLeft: rect.left,
-                panelTop: rect.top,
                 offsetX: offset.x,
                 offsetY: offset.y,
-                currentOffsetX: offset.x,
-                currentOffsetY: offset.y,
                 width: rect.width,
                 height: rect.height,
-                moved: false
+                moved: false,
+                currentOffsetX: offset.x,
+                currentOffsetY: offset.y
             };
 
             setDragging(true);
