@@ -1,5 +1,8 @@
+
+using System.IO;
 using Colossal.IO.AssetDatabase;
 using Colossal.Logging;
+using Colossal.UI;
 using Game;
 using Game.Modding;
 using Game.SceneFlow;
@@ -10,7 +13,6 @@ namespace ActiveSaveScheduler
 {
     public class Mod : IMod
     {
-        // Must match UI/mod.json and the Cohtml binding channel.
         public const string ModId = "ActiveSaveScheduler";
 
         public static ILog log = LogManager
@@ -29,6 +31,27 @@ namespace ActiveSaveScheduler
                 this, out var asset))
             {
                 log.Info($"Current mod asset at {asset.path}");
+
+                string modDirectory = Path.GetDirectoryName(asset.path);
+                var uiSystem = UIManager.defaultUISystem;
+
+                //if (uiSystem != null && !string.IsNullOrEmpty(modDirectory))
+                //{
+                //    uiSystem.AddHostLocation(
+                //        ModId,
+                //        modDirectory,
+                //        false);
+
+                //    log.Info($"Registered UI host '{ModId}' at {modDirectory}");
+                //}
+                //else
+                //{
+                //    log.Error("Could not register the UI host: UI system or mod directory is unavailable.");
+                //}
+            }
+            else
+            {
+                log.Error("Could not locate the mod executable asset.");
             }
 
             m_Setting = new Setting(this);
@@ -50,7 +73,6 @@ namespace ActiveSaveScheduler
 
             updateSystem.UpdateAt<SchedulerSystem>(SystemUpdatePhase.MainLoop);
 
-            // Register the Cohtml bridge and update it in the UI phase.
             var world = Unity.Entities.World.DefaultGameObjectInjectionWorld;
             world.GetOrCreateSystemManaged<SchedulerUISystem>();
             updateSystem.UpdateAt<SchedulerUISystem>(SystemUpdatePhase.UIUpdate);

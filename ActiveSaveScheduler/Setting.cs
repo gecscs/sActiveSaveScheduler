@@ -1,4 +1,5 @@
-﻿using Colossal.IO.AssetDatabase;
+﻿
+using Colossal.IO.AssetDatabase;
 using Game.Modding;
 using Game.Settings;
 
@@ -15,17 +16,22 @@ namespace ActiveSaveScheduler
         public const string kWarningGroup = "Warnings";
         public const string kAutomationGroup = "Automation";
 
+        public const int UnsetPanelPosition = int.MinValue;
+
         private int m_AlertIntervalMinutes = 10;
         private int m_SnoozeDurationMinutes = 5;
         private int m_AllowedIntervals = 6;
         private int m_WarningLevel2Interval = 3;
         private int m_WarningLevel3Interval = 5;
 
-        // Custom panel placement. These properties intentionally have no SettingsUISection
-        // attribute: they are persisted with the mod settings but are not exposed in Options.
-        public int PanelPositionX { get; set; } = 0;
-        public int PanelPositionY { get; set; } = 0;
-        public bool PanelPositionSet { get; set; } = false;
+        // Persisted panel placement. The sentinel indicates that no position
+        // has been saved yet.
+        public int PanelPositionX { get; set; } = UnsetPanelPosition;
+        public int PanelPositionY { get; set; } = UnsetPanelPosition;
+
+        public bool PanelPositionSet =>
+            PanelPositionX != UnsetPanelPosition &&
+            PanelPositionY != UnsetPanelPosition;
 
         public Setting(IMod mod) : base(mod)
         {
@@ -115,6 +121,9 @@ namespace ActiveSaveScheduler
             m_WarningLevel2Interval = 3;
             m_WarningLevel3Interval = 5;
             AutoSaveAtLimit = true;
+
+            PanelPositionX = UnsetPanelPosition;
+            PanelPositionY = UnsetPanelPosition;
         }
 
         /// <summary>
@@ -123,9 +132,6 @@ namespace ActiveSaveScheduler
         /// </summary>
         public bool ValidateAndNormalize()
         {
-            // Earlier builds could persist zeroes because SetDefaults was not
-            // applied during initial construction. Treat an entirely uninitialized
-            // settings record as a first-run record.
             if (m_AlertIntervalMinutes == 0 &&
                 m_SnoozeDurationMinutes == 0 &&
                 m_AllowedIntervals == 0 &&

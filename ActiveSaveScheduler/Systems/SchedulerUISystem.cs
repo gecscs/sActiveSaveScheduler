@@ -52,7 +52,6 @@ namespace ActiveSaveScheduler.Systems
 
             setting.PanelPositionX = x;
             setting.PanelPositionY = y;
-            setting.PanelPositionSet = true;
 
             m_PositionXBinding.Update(x);
             m_PositionYBinding.Update(y);

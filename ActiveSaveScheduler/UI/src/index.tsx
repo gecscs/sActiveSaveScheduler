@@ -5,7 +5,7 @@ import { Button, Tooltip } from "cs2/ui";
 import { useLocalization } from "cs2/l10n";
 import { CHANNEL, panelOpen$, panelPositionSet$, panelPositionX$, panelPositionY$ } from "./bindings";
 import icon from "./active-save-scheduler.svg";
-import * as styles from "./panel.module.scss";
+import * as styles from "./index.module.scss";
 
 let nativePanelClass = "";
 
