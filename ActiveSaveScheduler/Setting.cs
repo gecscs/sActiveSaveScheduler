@@ -1,0 +1,173 @@
+﻿using Colossal.IO.AssetDatabase;
+using Game.Modding;
+using Game.Settings;
+
+namespace ActiveSaveScheduler
+{
+    [FileLocation(nameof(ActiveSaveScheduler))]
+    [SettingsUIGroupOrder(kTimingGroup, kWarningGroup, kAutomationGroup)]
+    [SettingsUIShowGroupName(kTimingGroup, kWarningGroup, kAutomationGroup)]
+    public class Setting : ModSetting
+    {
+        public const string kSection = "Main";
+
+        public const string kTimingGroup = "Timing";
+        public const string kWarningGroup = "Warnings";
+        public const string kAutomationGroup = "Automation";
+
+        private int m_AlertIntervalMinutes = 10;
+        private int m_SnoozeDurationMinutes = 5;
+        private int m_AllowedIntervals = 6;
+        private int m_WarningLevel2Interval = 3;
+        private int m_WarningLevel3Interval = 5;
+
+        // Custom panel placement. These properties intentionally have no SettingsUISection
+        // attribute: they are persisted with the mod settings but are not exposed in Options.
+        public int PanelPositionX { get; set; } = 0;
+        public int PanelPositionY { get; set; } = 0;
+        public bool PanelPositionSet { get; set; } = false;
+
+        public Setting(IMod mod) : base(mod)
+        {
+        }
+
+        // Timing
+
+        [SettingsUISlider(min = 1, max = 120, step = 1, scalarMultiplier = 1)]
+        [SettingsUISection(kSection, kTimingGroup)]
+        public int AlertIntervalMinutes
+        {
+            get => m_AlertIntervalMinutes;
+            set => m_AlertIntervalMinutes = Clamp(value, 1, 120);
+        }
+
+        [SettingsUISlider(min = 1, max = 60, step = 1, scalarMultiplier = 1)]
+        [SettingsUISection(kSection, kTimingGroup)]
+        public int SnoozeDurationMinutes
+        {
+            get => m_SnoozeDurationMinutes;
+            set => m_SnoozeDurationMinutes = Clamp(value, 1, 60);
+        }
+
+        [SettingsUISlider(min = 3, max = 12, step = 1, scalarMultiplier = 1)]
+        [SettingsUISection(kSection, kTimingGroup)]
+        public int AllowedIntervals
+        {
+            get => m_AllowedIntervals;
+            set
+            {
+                m_AllowedIntervals = Clamp(value, 3, 12);
+
+                if (m_WarningLevel2Interval >= m_AllowedIntervals)
+                    m_WarningLevel2Interval = m_AllowedIntervals - 1;
+
+                if (m_WarningLevel3Interval > m_AllowedIntervals)
+                    m_WarningLevel3Interval = m_AllowedIntervals;
+
+                if (m_WarningLevel3Interval <= m_WarningLevel2Interval)
+                    m_WarningLevel2Interval = m_WarningLevel3Interval - 1;
+            }
+        }
+
+        // Warning escalation thresholds
+
+        [SettingsUISlider(min = 2, max = 11, step = 1, scalarMultiplier = 1)]
+        [SettingsUISection(kSection, kWarningGroup)]
+        public int WarningLevel2Interval
+        {
+            get => m_WarningLevel2Interval;
+            set
+            {
+                m_WarningLevel2Interval = Clamp(value, 2, m_AllowedIntervals - 1);
+
+                if (m_WarningLevel3Interval <= m_WarningLevel2Interval)
+                    m_WarningLevel3Interval = m_WarningLevel2Interval + 1;
+            }
+        }
+
+        [SettingsUISlider(min = 3, max = 12, step = 1, scalarMultiplier = 1)]
+        [SettingsUISection(kSection, kWarningGroup)]
+        public int WarningLevel3Interval
+        {
+            get => m_WarningLevel3Interval;
+            set
+            {
+                m_WarningLevel3Interval = Clamp(
+                    value,
+                    m_WarningLevel2Interval + 1,
+                    m_AllowedIntervals);
+
+                if (m_WarningLevel2Interval >= m_WarningLevel3Interval)
+                    m_WarningLevel2Interval = m_WarningLevel3Interval - 1;
+            }
+        }
+
+        // Automatic saving
+
+        [SettingsUISection(kSection, kAutomationGroup)]
+        public bool AutoSaveAtLimit { get; set; } = true;
+
+        public override void SetDefaults()
+        {
+            m_AlertIntervalMinutes = 10;
+            m_SnoozeDurationMinutes = 5;
+            m_AllowedIntervals = 6;
+            m_WarningLevel2Interval = 3;
+            m_WarningLevel3Interval = 5;
+            AutoSaveAtLimit = true;
+        }
+
+        /// <summary>
+        /// Repairs values loaded from disk and guarantees a valid configuration.
+        /// Returns true if any value had to be changed.
+        /// </summary>
+        public bool ValidateAndNormalize()
+        {
+            // Earlier builds could persist zeroes because SetDefaults was not
+            // applied during initial construction. Treat an entirely uninitialized
+            // settings record as a first-run record.
+            if (m_AlertIntervalMinutes == 0 &&
+                m_SnoozeDurationMinutes == 0 &&
+                m_AllowedIntervals == 0 &&
+                m_WarningLevel2Interval == 0 &&
+                m_WarningLevel3Interval == 0)
+            {
+                SetDefaults();
+                return true;
+            }
+
+            int oldAlert = m_AlertIntervalMinutes;
+            int oldSnooze = m_SnoozeDurationMinutes;
+            int oldAllowed = m_AllowedIntervals;
+            int oldWarning2 = m_WarningLevel2Interval;
+            int oldWarning3 = m_WarningLevel3Interval;
+
+            m_AlertIntervalMinutes = Clamp(m_AlertIntervalMinutes, 1, 120);
+            m_SnoozeDurationMinutes = Clamp(m_SnoozeDurationMinutes, 1, 60);
+            m_AllowedIntervals = Clamp(m_AllowedIntervals, 3, 12);
+            m_WarningLevel2Interval = Clamp(
+                m_WarningLevel2Interval, 2, m_AllowedIntervals - 1);
+            m_WarningLevel3Interval = Clamp(
+                m_WarningLevel3Interval,
+                m_WarningLevel2Interval + 1,
+                m_AllowedIntervals);
+
+            return oldAlert != m_AlertIntervalMinutes ||
+                   oldSnooze != m_SnoozeDurationMinutes ||
+                   oldAllowed != m_AllowedIntervals ||
+                   oldWarning2 != m_WarningLevel2Interval ||
+                   oldWarning3 != m_WarningLevel3Interval;
+        }
+
+        private static int Clamp(int value, int minimum, int maximum)
+        {
+            if (value < minimum)
+                return minimum;
+
+            if (value > maximum)
+                return maximum;
+
+            return value;
+        }
+    }
+}

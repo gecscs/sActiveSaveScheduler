@@ -1,0 +1,20 @@
+{
+  "name": "active-save-scheduler-ui",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "scripts": { "build": "webpack", "dev": "webpack --watch" },
+  "dependencies": { "react": "18.3.1", "react-dom": "18.3.1" },
+  "devDependencies": {
+    "@types/react": "^18.3.28",
+    "@types/react-dom": "^18.3.7",
+    "css-loader": "^7.1.2",
+    "mini-css-extract-plugin": "2.7.0",
+    "sass": "~1.78.0",
+    "sass-loader": "14.2.1",
+    "ts-loader": "^9.5.4",
+    "terser-webpack-plugin": "^5.3.16",
+    "typescript": "^5.9.3",
+    "webpack": "^5.104.1",
+    "webpack-cli": "^6.0.1"
+  }
+}

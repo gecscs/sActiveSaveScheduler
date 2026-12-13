@@ -1,0 +1,74 @@
+using Colossal.IO.AssetDatabase;
+using Colossal.Logging;
+using Game;
+using Game.Modding;
+using Game.SceneFlow;
+using ActiveSaveScheduler.Localization;
+using ActiveSaveScheduler.Systems;
+
+namespace ActiveSaveScheduler
+{
+    public class Mod : IMod
+    {
+        // Must match UI/mod.json and the Cohtml binding channel.
+        public const string ModId = "ActiveSaveScheduler";
+
+        public static ILog log = LogManager
+            .GetLogger($"{nameof(ActiveSaveScheduler)}.{nameof(Mod)}")
+            .SetShowsErrorsInUI(false);
+
+        private Setting m_Setting;
+
+        public static Setting Settings { get; private set; }
+
+        public void OnLoad(UpdateSystem updateSystem)
+        {
+            log.Info(nameof(OnLoad));
+
+            if (GameManager.instance.modManager.TryGetExecutableAsset(
+                this, out var asset))
+            {
+                log.Info($"Current mod asset at {asset.path}");
+            }
+
+            m_Setting = new Setting(this);
+
+            GameManager.instance.localizationManager.AddSource(
+                "en-US",
+                new LocaleEN(m_Setting));
+
+            AssetDatabase.global.LoadSettings(
+                nameof(ActiveSaveScheduler),
+                m_Setting,
+                new Setting(this));
+
+            if (m_Setting.ValidateAndNormalize())
+                m_Setting.ApplyAndSave();
+
+            Settings = m_Setting;
+            m_Setting.RegisterInOptionsUI();
+
+            updateSystem.UpdateAt<SchedulerSystem>(SystemUpdatePhase.MainLoop);
+
+            // Register the Cohtml bridge and update it in the UI phase.
+            var world = Unity.Entities.World.DefaultGameObjectInjectionWorld;
+            world.GetOrCreateSystemManaged<SchedulerUISystem>();
+            updateSystem.UpdateAt<SchedulerUISystem>(SystemUpdatePhase.UIUpdate);
+
+            log.Info("ActiveSaveScheduler loaded.");
+        }
+
+        public void OnDispose()
+        {
+            log.Info(nameof(OnDispose));
+
+            if (m_Setting != null)
+            {
+                m_Setting.UnregisterInOptionsUI();
+                m_Setting = null;
+            }
+
+            Settings = null;
+        }
+    }
+}
