@@ -27,11 +27,9 @@ namespace ActiveSaveScheduler
 
         private bool HideInternalState() => true;
 
-        // Persisted activation preference, controlled by the custom UI.
         [SettingsUISection(kSection, kGeneralGroup)]
         public bool AlertsEnabled { get; set; } = true;
 
-        // Stores the vanilla autosave state temporarily replaced by this mod.
         [SettingsUIHideByCondition(typeof(Setting), nameof(HideInternalState))]
         public bool VanillaAutoSaveWasEnabled { get; set; }
 
@@ -51,7 +49,13 @@ namespace ActiveSaveScheduler
         public int AlertIntervalMinutes
         {
             get => m_AlertIntervalMinutes;
-            set => m_AlertIntervalMinutes = Clamp(value, 1, 120);
+            set
+            {
+                m_AlertIntervalMinutes = Clamp(value, 1, 120);
+
+                if (m_SnoozeDurationMinutes > m_AlertIntervalMinutes)
+                    m_SnoozeDurationMinutes = m_AlertIntervalMinutes;
+            }
         }
 
         [SettingsUISlider(min = 1, max = 60, step = 1, scalarMultiplier = 1)]
@@ -59,7 +63,13 @@ namespace ActiveSaveScheduler
         public int SnoozeDurationMinutes
         {
             get => m_SnoozeDurationMinutes;
-            set => m_SnoozeDurationMinutes = Clamp(value, 1, 60);
+            set
+            {
+                m_SnoozeDurationMinutes = Clamp(
+                    value,
+                    1,
+                    m_AlertIntervalMinutes);
+            }
         }
 
         [SettingsUISlider(min = 3, max = 12, step = 1, scalarMultiplier = 1)]
@@ -155,10 +165,16 @@ namespace ActiveSaveScheduler
             int oldWarning3 = m_WarningLevel3Interval;
 
             m_AlertIntervalMinutes = Clamp(m_AlertIntervalMinutes, 1, 120);
-            m_SnoozeDurationMinutes = Clamp(m_SnoozeDurationMinutes, 1, 60);
+            m_SnoozeDurationMinutes = Clamp(
+                m_SnoozeDurationMinutes,
+                1,
+                m_AlertIntervalMinutes);
+
             m_AllowedIntervals = Clamp(m_AllowedIntervals, 3, 12);
             m_WarningLevel2Interval = Clamp(
-                m_WarningLevel2Interval, 2, m_AllowedIntervals - 1);
+                m_WarningLevel2Interval,
+                2,
+                m_AllowedIntervals - 1);
             m_WarningLevel3Interval = Clamp(
                 m_WarningLevel3Interval,
                 m_WarningLevel2Interval + 1,
