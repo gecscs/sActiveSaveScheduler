@@ -72,7 +72,7 @@ namespace ActiveSaveScheduler.Localization
                 { "ActiveSaveScheduler.UI.AlertAvailable", "An alert is ready" },
                 { "ActiveSaveScheduler.UI.Snoozed", "Alerts snoozed" },
 
-                { "ActiveSaveScheduler.UI.CurrentCycle", "Current Cycle" },
+                { "ActiveSaveScheduler.UI.CurrentCycle", "Current cycle elapsed time" },
                 { "ActiveSaveScheduler.UI.ExpandTimers", "Show time until limit and next alert" },
                 { "ActiveSaveScheduler.UI.CollapseTimers", "Hide additional timers" },
                 { "ActiveSaveScheduler.UI.Settings", "Settings" },
