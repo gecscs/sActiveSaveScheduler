@@ -16,7 +16,7 @@ namespace ActiveSaveScheduler
         public const string ModId = "ActiveSaveScheduler";
 
         public static ILog log = LogManager
-            .GetLogger($"{nameof(ActiveSaveScheduler)}.{nameof(Mod)}")
+            .GetLogger($"{nameof(ActiveSaveScheduler)}")
             .SetShowsErrorsInUI(false);
 
         private Setting m_Setting;

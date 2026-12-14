@@ -79,6 +79,7 @@ namespace ActiveSaveScheduler.Localization
                 { "ActiveSaveScheduler.UI.CloseSettings", "Close settings" },
                 { "ActiveSaveScheduler.UI.Save", "Save" },
                 { "ActiveSaveScheduler.UI.Snooze", "Snooze" },
+                { "ActiveSaveScheduler.UI.Saving", "Saving" },
                 { "ActiveSaveScheduler.UI.VanillaAutoSaveOn", "autosave: On" },
                 { "ActiveSaveScheduler.UI.VanillaAutoSaveOff", "autosave: Off" },
 

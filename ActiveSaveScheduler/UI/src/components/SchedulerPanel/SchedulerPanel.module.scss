@@ -1,4 +1,42 @@
 
+/* Saving banner: rendered independently of the draggable panel. */
+.savingOverlay {
+    position: fixed;
+    top: 24rem;
+    left: 0;
+    right: 0;
+    z-index: 10000;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    box-sizing: border-box;
+    pointer-events: none;
+}
+
+.savingBanner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 100rem;
+    padding: 9rem 28rem;
+    box-sizing: border-box;
+    border: 2rem solid rgba(235, 190, 75, 0.95);
+    border-radius: 6rem;
+    background-color: rgba(42, 36, 22, 0.94);
+    color: rgb(255, 220, 135);
+    font-family: var(--fontFamily);
+    font-size: var(--fontSizeL);
+    font-weight: 700;
+    letter-spacing: 1rem;
+    text-align: center;
+    text-transform: uppercase;
+    white-space: nowrap;
+    box-shadow: 0 3rem 12rem rgba(0, 0, 0, 0.55), 0 0 10rem rgba(235, 180, 55, 0.22);
+}
+
+/* Main panel */
 .panel {
     position: fixed;
     top: 96rem;
@@ -108,7 +146,7 @@
     background-color: rgba(105, 110, 116, 0.22);
 }
 
-/* Main row: fixed toggle area on the left, timer on the right. */
+/* Main row */
 .mainRow {
     display: flex;
     flex-direction: row;
@@ -131,7 +169,6 @@
     order: 1;
 }
 
-    /* Preserve the same subdued button appearance as Save and Snooze. */
     .statusToggle button {
         display: flex;
         flex: 0 0 100%;
@@ -189,7 +226,7 @@
     text-align: center;
 }
 
-/* Timer stays right-aligned and does not change the toggle's width. */
+/* Timer */
 .timerGroup {
     display: flex;
     flex: 1 1 auto;
@@ -233,6 +270,7 @@
     white-space: nowrap;
 }
 
+/* Actions */
 .actions {
     display: flex;
     flex-direction: row;
@@ -243,7 +281,6 @@
     border-top: 1rem solid rgba(190, 195, 200, 0.18);
 }
 
-    /* Keep Save and Snooze visually secondary to the panel content. */
     .actions button {
         min-height: 28rem;
         padding: 4rem 12rem;
@@ -258,7 +295,7 @@
             background-color: rgba(255, 255, 255, 0.11);
         }
 
-/* Save button content and in-progress indicator. */
+/* Save button and progress indicator */
 .saveButton {
     display: flex;
     flex: 0 0 auto;
@@ -290,6 +327,7 @@
     }
 }
 
+/* Settings */
 .settings {
     display: flex;
     flex-direction: column;

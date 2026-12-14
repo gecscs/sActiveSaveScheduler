@@ -5,7 +5,8 @@ using Game.Settings;
 
 namespace ActiveSaveScheduler
 {
-    [FileLocation(nameof(ActiveSaveScheduler))]
+    //[FileLocation(nameof(ActiveSaveScheduler))]
+    [FileLocation("ModsSettings/ActiveSaveScheduler/ActiveSaveScheduler")]
     [SettingsUIGroupOrder(kGeneralGroup, kTimingGroup, kWarningGroup, kAutomationGroup)]
     [SettingsUIShowGroupName(kGeneralGroup, kTimingGroup, kWarningGroup, kAutomationGroup)]
     public class Setting : ModSetting
