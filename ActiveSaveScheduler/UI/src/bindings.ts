@@ -11,6 +11,7 @@ export const panelPositionSet$ = bindValue<boolean>(CHANNEL, "PanelPositionSet",
 export const alertsActive$ = bindValue<boolean>(CHANNEL, "AlertsActive", false);
 export const autoSaveActive$ = bindValue<boolean>(CHANNEL, "AutoSaveActive", false);
 export const saveInProgress$ = bindValue<boolean>(CHANNEL, "SaveInProgress", false);
+export const editorMode$ = bindValue<boolean>(CHANNEL, "EditorMode", false);
 
 export const alertIntervalMinutes$ =
     bindValue<number>(CHANNEL, "AlertIntervalMinutes", 10);

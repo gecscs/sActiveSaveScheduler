@@ -1,4 +1,4 @@
-﻿
+
 using Colossal;
 using System.Collections.Generic;
 
@@ -32,19 +32,19 @@ namespace ActiveSaveScheduler.Localization
 
                 { m_Setting.GetOptionLabelLocaleID(nameof(Setting.AlertsEnabled)), "Enable Alerts" },
                 { m_Setting.GetOptionDescLocaleID(nameof(Setting.AlertsEnabled)),
-                    "Enable or disable the mod's save alerts and automatic-save scheduling. This will affect the automatic save behavior by disabling it when this is enabled and returning to its previous state when disabled." },
+                    "Enable or disable the mod's reminder alerts. In regular game mode, activating alerts also temporarily disables vanilla autosave and restores its previous state when alerts are deactivated." },
 
                 { m_Setting.GetOptionLabelLocaleID(nameof(Setting.AlertIntervalMinutes)), "Alert interval (minutes)" },
                 { m_Setting.GetOptionDescLocaleID(nameof(Setting.AlertIntervalMinutes)),
-                    "Time between alert escalation intervals, measured from the last successful save." },
+                    "Time between reminder intervals, measured from activation or the last successful game save." },
 
                 { m_Setting.GetOptionLabelLocaleID(nameof(Setting.SnoozeDurationMinutes)), "Snooze duration (minutes)" },
                 { m_Setting.GetOptionDescLocaleID(nameof(Setting.SnoozeDurationMinutes)),
-                    "How long an alert is dismissed. Snoozing does not delay the automatic-save deadline." },
+                    "How long the current reminder is dismissed. Snoozing does not reset or extend the alert cycle." },
 
                 { m_Setting.GetOptionLabelLocaleID(nameof(Setting.AllowedIntervals)), "Allowed intervals" },
                 { m_Setting.GetOptionDescLocaleID(nameof(Setting.AllowedIntervals)),
-                    "Number of alert intervals allowed before the automatic-save deadline." },
+                    "Number of alert intervals before the highest warning level is reached." },
 
                 { m_Setting.GetOptionLabelLocaleID(nameof(Setting.WarningLevel2Interval)), "Warning level 2 starts at interval" },
                 { m_Setting.GetOptionDescLocaleID(nameof(Setting.WarningLevel2Interval)),

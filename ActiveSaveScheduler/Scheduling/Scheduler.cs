@@ -21,6 +21,7 @@ namespace ActiveSaveScheduler.Scheduling
         private int m_SnoozedAtInterval;
 
         private bool m_AutoSaveAtLimit;
+        private bool m_ContinueRemindersPastLimit;
         private bool m_IsConfigured;
         private bool m_AlertVisible;
 
@@ -28,7 +29,7 @@ namespace ActiveSaveScheduler.Scheduling
         /// Applies the current settings and starts a fresh timing cycle.
         /// Call this at startup and whenever a scheduling setting changes.
         /// </summary>
-        public void Configure(Setting setting, TimeSpan now)
+        public void Configure(Setting setting, TimeSpan now, bool editorMode = false)
         {
             if (setting == null)
                 throw new ArgumentNullException(nameof(setting));
@@ -40,7 +41,9 @@ namespace ActiveSaveScheduler.Scheduling
             m_AllowedIntervals = setting.AllowedIntervals;
             m_WarningLevel2Interval = setting.WarningLevel2Interval;
             m_WarningLevel3Interval = setting.WarningLevel3Interval;
-            m_AutoSaveAtLimit = setting.AutoSaveAtLimit;
+            // The Editor has no mod-driven save pipeline. It remains a reminder-only mode.
+            m_AutoSaveAtLimit = !editorMode && setting.AutoSaveAtLimit;
+            m_ContinueRemindersPastLimit = editorMode;
 
             Reset(now);
             m_IsConfigured = true;
@@ -148,7 +151,7 @@ namespace ActiveSaveScheduler.Scheduling
         {
             TimeSpan timeUntilNextInterval = TimeSpan.MaxValue;
 
-            if (elapsedIntervals < m_AllowedIntervals)
+            if (m_ContinueRemindersPastLimit || elapsedIntervals < m_AllowedIntervals)
             {
                 int nextInterval = elapsedIntervals + 1;
 
@@ -190,10 +193,10 @@ namespace ActiveSaveScheduler.Scheduling
 
             long intervals = elapsed.Ticks / m_AlertInterval.Ticks;
 
-            if (intervals > m_AllowedIntervals)
+            if (!m_ContinueRemindersPastLimit && intervals > m_AllowedIntervals)
                 intervals = m_AllowedIntervals;
 
-            return (int)intervals;
+            return intervals > int.MaxValue ? int.MaxValue : (int)intervals;
         }
 
         private int GetWarningLevel(int elapsedIntervals)

@@ -3,6 +3,7 @@ using ActiveSaveScheduler.Scheduling;
 using Colossal.UI.Binding;
 using Game;
 using Game.Settings;
+using Game.SceneFlow;
 using Game.UI;
 using System;
 using Unity.Entities;
@@ -11,6 +12,10 @@ namespace ActiveSaveScheduler.Systems
 {
     public sealed partial class SchedulerUISystem : UISystemBase
     {
+        public override GameMode gameMode
+        {
+            get { return GameMode.GameOrEditor; }
+        }
         private ValueBinding<bool> m_PanelOpenBinding;
         private ValueBinding<int> m_PositionXBinding;
         private ValueBinding<int> m_PositionYBinding;
@@ -18,6 +23,7 @@ namespace ActiveSaveScheduler.Systems
         private ValueBinding<bool> m_AlertsActiveBinding;
         private ValueBinding<bool> m_AutoSaveActiveBinding;
         private ValueBinding<bool> m_SaveInProgressBinding;
+        private ValueBinding<bool> m_EditorModeBinding;
 
         private ValueBinding<int> m_AlertIntervalMinutesBinding;
         private ValueBinding<int> m_SnoozeDurationMinutesBinding;
@@ -56,6 +62,9 @@ namespace ActiveSaveScheduler.Systems
                 SharedSettings.instance.general.autoSave);
 
             m_SaveInProgressBinding = AddValueBinding("SaveInProgress", false);
+            m_EditorModeBinding = AddValueBinding(
+                "EditorMode",
+                GameManager.instance.gameMode == GameMode.Editor);
 
             m_AlertIntervalMinutesBinding = AddValueBinding(
                 "AlertIntervalMinutes",
@@ -104,6 +113,10 @@ namespace ActiveSaveScheduler.Systems
         protected override void OnUpdate()
         {
             base.OnUpdate();
+
+            UpdateBinding(
+                m_EditorModeBinding,
+                GameManager.instance.gameMode == GameMode.Editor);
 
             Setting setting = Mod.Settings;
 
@@ -208,6 +221,9 @@ namespace ActiveSaveScheduler.Systems
 
         private void SaveNow()
         {
+            if (GameManager.instance.gameMode != GameMode.Game)
+                return;
+
             SchedulerSystem scheduler = GetSchedulerSystem();
             scheduler?.SaveNow();
         }
@@ -291,6 +307,9 @@ namespace ActiveSaveScheduler.Systems
 
         private void SetAutoSaveAtLimit(bool value)
         {
+            if (GameManager.instance.gameMode != GameMode.Game)
+                return;
+
             Setting setting = Mod.Settings;
 
             if (setting == null || setting.AutoSaveAtLimit == value)

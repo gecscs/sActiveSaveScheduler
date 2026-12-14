@@ -22,6 +22,7 @@ namespace ActiveSaveScheduler.Systems
         private SchedulerSnapshot m_CurrentSnapshot;
         private Setting m_Setting;
         private bool m_IsActive;
+        private bool m_IsEditorMode;
 
         private bool m_IsChangingVanillaAutoSave;
         private bool m_IsHandlingSettingsApplied;
@@ -37,6 +38,7 @@ namespace ActiveSaveScheduler.Systems
 
         public SchedulerSnapshot CurrentSnapshot => m_CurrentSnapshot;
         public bool IsActive => m_IsActive;
+        public bool IsEditorMode => m_IsEditorMode;
         public bool SaveInProgress => m_SaveInProgress;
 
         protected override void OnCreate()
@@ -61,14 +63,29 @@ namespace ActiveSaveScheduler.Systems
 
         protected override void OnGamePreload(Purpose purpose, GameMode mode)
         {
+            m_IsEditorMode = mode == GameMode.Editor;
             StopScheduler();
         }
 
         protected override void OnGameLoadingComplete(Purpose purpose, GameMode mode)
         {
+            m_IsEditorMode = mode == GameMode.Editor;
+
             if (!mode.IsGameOrEditor())
             {
                 StopScheduler();
+                return;
+            }
+
+            // In Editor, ActiveSaveScheduler is reminder-only. Do not change
+            // vanilla autosave settings or enter the game's save pipeline.
+            if (m_IsEditorMode)
+            {
+                if (m_Setting.RestoreAlertsState && m_Setting.AlertsEnabled)
+                    ActivateAlerts(false);
+                else
+                    StopScheduler();
+
                 return;
             }
 
@@ -137,7 +154,8 @@ namespace ActiveSaveScheduler.Systems
                 OpenPanelForAttention();
             }
 
-            if (nextSnapshot.AutoSaveDue &&
+            if (!m_IsEditorMode &&
+                nextSnapshot.AutoSaveDue &&
                 !m_SaveInProgress &&
                 now >= m_NextAutoSaveAttemptAt)
             {
@@ -181,7 +199,8 @@ namespace ActiveSaveScheduler.Systems
         /// </summary>
         public void SaveNow()
         {
-            if (!GameManager.instance.gameMode.IsGameOrEditor())
+            if (m_IsEditorMode ||
+                GameManager.instance.gameMode != GameMode.Game)
                 return;
 
             StartSave(automatic: false);
@@ -215,7 +234,9 @@ namespace ActiveSaveScheduler.Systems
 
         private void StartSave(bool automatic)
         {
-            if (m_SaveInProgress)
+            if (m_IsEditorMode ||
+                GameManager.instance.gameMode != GameMode.Game ||
+                m_SaveInProgress)
                 return;
 
             World world = World.DefaultGameObjectInjectionWorld;
@@ -284,11 +305,11 @@ namespace ActiveSaveScheduler.Systems
 
             if (m_Setting.AlertsEnabled && !m_IsActive)
             {
-                ActivateAlerts(true);
+                ActivateAlerts(!m_IsEditorMode);
             }
             else if (!m_Setting.AlertsEnabled && m_IsActive)
             {
-                DeactivateAlerts(true);
+                DeactivateAlerts(!m_IsEditorMode);
             }
         }
 
@@ -299,13 +320,13 @@ namespace ActiveSaveScheduler.Systems
 
             GeneralSettings general = SharedSettings.instance.general;
 
-            if (captureVanillaState)
+            if (captureVanillaState && !m_IsEditorMode)
             {
                 m_Setting.VanillaAutoSaveWasEnabled = general.autoSave;
                 ApplySettingsWithoutHandlingCallback();
             }
 
-            if (general.autoSave)
+            if (!m_IsEditorMode && general.autoSave)
                 SetVanillaAutoSave(false);
 
             ConfigureAndRestart();
@@ -364,7 +385,7 @@ namespace ActiveSaveScheduler.Systems
 
         private void OnVanillaSettingsApplied(Game.Settings.Setting setting)
         {
-            if (m_IsChangingVanillaAutoSave || !m_IsActive)
+            if (m_IsEditorMode || m_IsChangingVanillaAutoSave || !m_IsActive)
                 return;
 
             GeneralSettings general = SharedSettings.instance.general;
@@ -385,7 +406,7 @@ namespace ActiveSaveScheduler.Systems
             bool start,
             bool success)
         {
-            if (start || !success || !m_IsActive || m_Scheduler == null)
+            if (m_IsEditorMode || start || !success || !m_IsActive || m_Scheduler == null)
                 return;
 
             TimeSpan now = GetNow();
@@ -447,7 +468,7 @@ namespace ActiveSaveScheduler.Systems
         {
             TimeSpan now = GetNow();
 
-            m_Scheduler.Configure(m_Setting, now);
+            m_Scheduler.Configure(m_Setting, now, m_IsEditorMode);
             m_CurrentSnapshot = m_Scheduler.Update(now);
             m_IsActive = true;
             m_NextAutoSaveAttemptAt = TimeSpan.Zero;

@@ -47,6 +47,9 @@ const register: ModRegistrar = (registry) => {
     //     <SchedulerPanel nativePanelClass={nativePanelClass} />
     // ));
     registry.append("Game", SchedulerPanel);
+
+    registry.append("Editor", Launcher);
+    registry.append("Editor", SchedulerPanel);
 };
 
 export default register;

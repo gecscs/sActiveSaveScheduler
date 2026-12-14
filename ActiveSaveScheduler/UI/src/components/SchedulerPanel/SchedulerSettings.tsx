@@ -25,7 +25,7 @@ const INCREASE_KEY = "ActiveSaveScheduler.UI.SettingsIncrease";
 const ON_KEY = "ActiveSaveScheduler.UI.SettingsOn";
 const OFF_KEY = "ActiveSaveScheduler.UI.SettingsOff";
 
-const SchedulerSettings = () => {
+const SchedulerSettings = ({ editorMode }: { editorMode: boolean }) => {
     const localization = useLocalization();
 
     const alertInterval = useValue(alertIntervalMinutes$);
@@ -112,19 +112,21 @@ const SchedulerSettings = () => {
                 () => changeAllowedIntervals(1)
             )}
 
-            <div className={styles.controlRow}>
-                <span className={styles.controlLabel}>
-                    {translate(AUTO_SAVE_AT_LIMIT_KEY)}
-                </span>
+            {!editorMode && (
+                <div className={styles.controlRow}>
+                    <span className={styles.controlLabel}>
+                        {translate(AUTO_SAVE_AT_LIMIT_KEY)}
+                    </span>
 
-                <Button
-                    onSelect={() =>
-                        trigger(CHANNEL, "SetAutoSaveAtLimit", !autoSaveAtLimit)
-                    }
-                >
-                    {translate(autoSaveAtLimit ? ON_KEY : OFF_KEY)}
-                </Button>
-            </div>
+                    <Button
+                        onSelect={() =>
+                            trigger(CHANNEL, "SetAutoSaveAtLimit", !autoSaveAtLimit)
+                        }
+                    >
+                        {translate(autoSaveAtLimit ? ON_KEY : OFF_KEY)}
+                    </Button>
+                </div>
+            )}
         </div>
     );
 };

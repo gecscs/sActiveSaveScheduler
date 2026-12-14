@@ -15,7 +15,8 @@ import {
     warningLevel$,
     canSnooze$,
     autoSaveActive$,
-    saveInProgress$
+    saveInProgress$,
+    editorMode$
 } from "../../bindings";
 
 import { usePanelDrag } from "./usePanelDrag";
@@ -67,6 +68,7 @@ const SchedulerPanel = () => {
     const canSnooze = useValue(canSnooze$);
     const autoSaveActive = useValue(autoSaveActive$);
     const saveInProgress = useValue(saveInProgress$);
+    const editorMode = useValue(editorMode$);
 
     const {
         panelRef,
@@ -80,7 +82,7 @@ const SchedulerPanel = () => {
 
     // Keep the Portal mounted while a save is running, even if the
     // scheduler panel itself is closed.
-    if (!open && !saveInProgress) return null;
+    if (!open && (editorMode || !saveInProgress)) return null;
 
     const warningClass =
         warningLevel === 1 ? styles.warningLevel1 :
@@ -98,7 +100,7 @@ const SchedulerPanel = () => {
     return (
         <Portal>
             <>
-                {saveInProgress && (
+                {!editorMode && saveInProgress && (
                     <div className={styles.savingOverlay}>
                         <div
                             className={styles.savingBanner}
@@ -189,13 +191,15 @@ const SchedulerPanel = () => {
                                                     {translate(statusKey)}
                                                 </span>
 
-                                                <span className={styles.autoSaveStatus}>
-                                                    {translate(
-                                                        autoSaveActive
-                                                            ? AUTO_SAVE_ON_KEY
-                                                            : AUTO_SAVE_OFF_KEY
-                                                    )}
-                                                </span>
+                                                {!editorMode && (
+                                                    <span className={styles.autoSaveStatus}>
+                                                        {translate(
+                                                            autoSaveActive
+                                                                ? AUTO_SAVE_ON_KEY
+                                                                : AUTO_SAVE_OFF_KEY
+                                                        )}
+                                                    </span>
+                                                )}
                                             </div>
                                         </Button>
                                     </Tooltip>
@@ -240,12 +244,14 @@ const SchedulerPanel = () => {
 
                             {alertsActive && detailsExpanded && (
                                 <div className={styles.details}>
-                                    <div className={styles.infoRow}>
-                                        <span>{translate(DEADLINE_KEY)}</span>
-                                        <span className={styles.value}>
-                                            {formatDuration(timeUntilDeadlineSeconds)}
-                                        </span>
-                                    </div>
+                                    {!editorMode && (
+                                        <div className={styles.infoRow}>
+                                            <span>{translate(DEADLINE_KEY)}</span>
+                                            <span className={styles.value}>
+                                                {formatDuration(timeUntilDeadlineSeconds)}
+                                            </span>
+                                        </div>
+                                    )}
 
                                     <div className={styles.infoRow}>
                                         <span>{translate(NEXT_ALERT_KEY)}</span>
@@ -256,37 +262,41 @@ const SchedulerPanel = () => {
                                 </div>
                             )}
 
-                            <div
-                                className={styles.actions}
-                                onMouseDown={stopHeaderDrag}
-                            >
-                                {alertsActive && canSnooze && (
-                                    <Button
-                                        onSelect={() =>
-                                            trigger(CHANNEL, "SnoozeAlert")
-                                        }
-                                    >
-                                        {translate(SNOOZE_KEY)}
-                                    </Button>
-                                )}
+                            {(!editorMode || (alertsActive && canSnooze)) && (
+                                <div
+                                    className={styles.actions}
+                                    onMouseDown={stopHeaderDrag}
+                                >
+                                    {alertsActive && canSnooze && (
+                                        <Button
+                                            onSelect={() =>
+                                                trigger(CHANNEL, "SnoozeAlert")
+                                            }
+                                        >
+                                            {translate(SNOOZE_KEY)}
+                                        </Button>
+                                    )}
 
-                                <div className={styles.saveButton}>
-                                    <Button
-                                        onSelect={() => trigger(CHANNEL, "SaveNow")}
-                                    >
-                                        <span className={styles.saveButtonContent}>
-                                            <span>{translate(SAVE_KEY)}</span>
+                                    {!editorMode && (
+                                        <div className={styles.saveButton}>
+                                            <Button
+                                                onSelect={() => trigger(CHANNEL, "SaveNow")}
+                                            >
+                                                <span className={styles.saveButtonContent}>
+                                                    <span>{translate(SAVE_KEY)}</span>
 
-                                            {saveInProgress && (
-                                                <span
-                                                    className={styles.savingSpinner}
-                                                    aria-hidden="true"
-                                                />
-                                            )}
-                                        </span>
-                                    </Button>
+                                                    {saveInProgress && (
+                                                        <span
+                                                            className={styles.savingSpinner}
+                                                            aria-hidden="true"
+                                                        />
+                                                    )}
+                                                </span>
+                                            </Button>
+                                        </div>
+                                    )}
                                 </div>
-                            </div>
+                            )}
 
                             {settingsExpanded && (
                                 <div className={styles.settings}>
@@ -310,7 +320,7 @@ const SchedulerPanel = () => {
                                     </div>
 
                                     <div className={styles.settingsContent}>
-                                        <SchedulerSettings />
+                                        <SchedulerSettings editorMode={editorMode} />
                                     </div>
                                 </div>
                             )}
