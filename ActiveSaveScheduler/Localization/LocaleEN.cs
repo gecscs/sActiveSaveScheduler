@@ -22,7 +22,7 @@ namespace ActiveSaveScheduler.Localization
             {
                 { m_Setting.GetSettingsLocaleID(), "Active Save Scheduler" },
                 { "ActiveSaveScheduler.UI.Title", "Active Save Scheduler" },
-                { SchedulerEditorTool.ToolId, "Active Save Scheduler" },
+                { $"Editor.TOOL[{SchedulerEditorTool.ToolId}]", "Active Save Scheduler" },
                 { "ActiveSaveScheduler.UI.OpenPanel", "Open Active Save Scheduler" },
                 { "ActiveSaveScheduler.UI.ClosePanel", "Close" },
                 { m_Setting.GetOptionTabLocaleID(Setting.kSection), "General" },
