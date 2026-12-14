@@ -16,6 +16,6 @@ The bundle is emitted to the mod deployment directory by the project's build con
 - `src/index.tsx` registers the in-game toolbar launcher and mounts the scheduler panel in Game and Editor.
 - `src/bindings.ts` contains the UI-to-C# value bindings and trigger channel.
 - `src/components/SchedulerPanel/` contains the panel, settings controls, styling, and drag-position hook.
-- User-facing UI text is supplied by the C# localization source in `Localization/LocaleEN.cs`.
+- All user-facing strings are stored together in one JSON file per language under `l10n/` (for example, `l10n/en-US.json`). The C# localization adapter loads these embedded dictionaries for both the React UI and Mod Options.
 
 See the project-level [README](../README.md) for the mod's features and player-facing behaviour.

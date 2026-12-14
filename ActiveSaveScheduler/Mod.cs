@@ -57,9 +57,8 @@ namespace ActiveSaveScheduler
 
             m_Setting = new Setting(this);
 
-            GameManager.instance.localizationManager.AddSource(
-                "en-US",
-                new LocaleEN(m_Setting));
+            LocaleJsonLoader.RegisterAll(m_Setting);
+
 
             AssetDatabase.global.LoadSettings(
                 nameof(ActiveSaveScheduler),
