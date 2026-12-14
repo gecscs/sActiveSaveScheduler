@@ -37,3 +37,8 @@ declare module "*.module.scss" {
     export = classes;
 }
 declare module "*.svg" { const src: string; export default src; }
+
+
+declare module "cs2/utils" {
+  export function preloadImages(images: string[]): void;
+}

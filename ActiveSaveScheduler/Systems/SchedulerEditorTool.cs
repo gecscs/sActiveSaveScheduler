@@ -18,7 +18,7 @@ namespace ActiveSaveScheduler.Systems
         {
             m_World = world;
             id = ToolId;
-            icon = "Media/Editor/DefaultObject.svg";
+            icon = "coui://ui-mods/images/active-save-scheduler-btn.svg";
         }
 
         protected override bool IsActive()

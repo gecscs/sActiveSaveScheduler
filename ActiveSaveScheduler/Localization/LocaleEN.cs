@@ -1,6 +1,7 @@
 
 using Colossal;
 using System.Collections.Generic;
+using ActiveSaveScheduler.Systems;
 
 namespace ActiveSaveScheduler.Localization
 {
@@ -21,6 +22,7 @@ namespace ActiveSaveScheduler.Localization
             {
                 { m_Setting.GetSettingsLocaleID(), "Active Save Scheduler" },
                 { "ActiveSaveScheduler.UI.Title", "Active Save Scheduler" },
+                { SchedulerEditorTool.ToolId, "Active Save Scheduler" },
                 { "ActiveSaveScheduler.UI.OpenPanel", "Open Active Save Scheduler" },
                 { "ActiveSaveScheduler.UI.ClosePanel", "Close" },
                 { m_Setting.GetOptionTabLocaleID(Setting.kSection), "General" },
