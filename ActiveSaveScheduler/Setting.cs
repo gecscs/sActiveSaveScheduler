@@ -2,16 +2,21 @@
 using Colossal.IO.AssetDatabase;
 using Game.Modding;
 using Game.Settings;
+using Game.SceneFlow;
 
 namespace ActiveSaveScheduler
 {
     //[FileLocation(nameof(ActiveSaveScheduler))]
     [FileLocation("ModsSettings/ActiveSaveScheduler/ActiveSaveScheduler")]
-    [SettingsUIGroupOrder(kGeneralGroup, kTimingGroup, kWarningGroup, kAutomationGroup)]
-    [SettingsUIShowGroupName(kGeneralGroup, kTimingGroup, kWarningGroup, kAutomationGroup)]
+    [SettingsUITabOrder(kSection, kInfoTab)]
+    [SettingsUIGroupOrder(kGeneralGroup, kTimingGroup, kWarningGroup, kAutomationGroup, kVersionGroup, kInfoGroup)]
+    [SettingsUIShowGroupName(kGeneralGroup, kTimingGroup, kWarningGroup, kAutomationGroup, kVersionGroup, kInfoGroup)]
     public class Setting : ModSetting
     {
         public const string kSection = "Main";
+        public const string kInfoTab = "Info";
+        public const string kInfoGroup = "About Active Save Scheduler";
+        public const string kVersionGroup = "About";
 
         public const string kGeneralGroup = "General";
         public const string kTimingGroup = "Timing";
@@ -40,6 +45,39 @@ namespace ActiveSaveScheduler
         public bool PanelPositionSet =>
             PanelPositionX != UnsetPanelPosition &&
             PanelPositionY != UnsetPanelPosition;
+
+        [SettingsUISection(kSection, kVersionGroup)]
+        public string ModVersion => Mod.Version;
+
+        [SettingsUISection(kInfoTab, kInfoGroup)]
+        public string Overview => GetLocalizedInfo(
+            "ActiveSaveScheduler.Options.Info.Overview");
+
+        [SettingsUISection(kInfoTab, kInfoGroup)]
+        public string Features => GetLocalizedInfo(
+            "ActiveSaveScheduler.Options.Info.Features");
+
+        [SettingsUISection(kInfoTab, kInfoGroup)]
+        public string GameAndEditor => GetLocalizedInfo(
+            "ActiveSaveScheduler.Options.Info.GameAndEditor");
+
+        private static string GetLocalizedInfo(string key)
+        {
+            if (GameManager.instance != null &&
+                GameManager.instance.localizationManager != null)
+            {
+                string localizedValue;
+                if (GameManager.instance.localizationManager.activeDictionary
+                        .TryGetValue(key, out localizedValue) &&
+                    !string.IsNullOrEmpty(localizedValue))
+                {
+                    return localizedValue;
+                }
+            }
+
+            // Keep the localization key visible as a fallback if no translation exists.
+            return key;
+        }
 
         public Setting(IMod mod) : base(mod)
         {

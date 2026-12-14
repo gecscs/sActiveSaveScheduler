@@ -14,6 +14,7 @@ namespace ActiveSaveScheduler
     public class Mod : IMod
     {
         public const string ModId = "ActiveSaveScheduler";
+        public const string Version = "1.0.0";
 
         public static ILog log = LogManager
             .GetLogger($"{nameof(ActiveSaveScheduler)}")

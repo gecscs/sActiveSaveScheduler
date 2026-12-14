@@ -1,21 +1,21 @@
-# ActiveSaveScheduler UI shell
+# ActiveSaveScheduler UI
 
-This folder contains the first Cohtml UI shell: a `GameTopRight` toolbar launcher, a panel mounted in the `Game` UI location, and a draggable panel whose position is saved through the mod settings bridge.
+This directory contains the React/TypeScript UI bundle for Active Save Scheduler.
 
-## Build the UI bundle
+## Build
 
 1. Install Node.js 18 or newer.
-2. From this directory, run `npm install`.
-3. Ensure `CSII_USERDATAPATH` points to the Cities: Skylines II user-data directory.
+2. Run `npm install` from this directory.
+3. Ensure the Cities: Skylines II modding toolchain environment is configured.
 4. Run `npm run build`.
 
-The bundle is emitted to `Mods/ActiveSaveScheduler`. Build the C# project with the Cities: Skylines II Modding Toolchain as usual. The UI bundle and C# mod must be deployed to the same mod directory.
+The bundle is emitted to the mod deployment directory by the project's build configuration. The C# project invokes this UI build before its own build.
 
-## Scope of this stage
+## UI structure
 
-- Toolbar launcher in `GameTopRight`.
-- Panel open/close state.
-- Dragging and persisted panel coordinates.
-- English UI strings sourced from `Localization/LocaleEN.cs`.
+- `src/index.tsx` registers the in-game toolbar launcher and mounts the scheduler panel in Game and Editor.
+- `src/bindings.ts` contains the UI-to-C# value bindings and trigger channel.
+- `src/components/SchedulerPanel/` contains the panel, settings controls, styling, and drag-position hook.
+- User-facing UI text is supplied by the C# localization source in `Localization/LocaleEN.cs`.
 
-Scheduler controls and live scheduler data are intentionally not wired in this stage.
+See the project-level [README](../README.md) for the mod's features and player-facing behaviour.

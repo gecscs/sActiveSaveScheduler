@@ -1,4 +1,4 @@
-
+﻿
 using Colossal;
 using System.Collections.Generic;
 using ActiveSaveScheduler.Systems;
@@ -26,6 +26,33 @@ namespace ActiveSaveScheduler.Localization
                 { "ActiveSaveScheduler.UI.OpenPanel", "Open Active Save Scheduler" },
                 { "ActiveSaveScheduler.UI.ClosePanel", "Close" },
                 { m_Setting.GetOptionTabLocaleID(Setting.kSection), "General" },
+                { m_Setting.GetOptionTabLocaleID(Setting.kInfoTab), "Info" },
+                { m_Setting.GetOptionGroupLocaleID(Setting.kInfoGroup), "About Active Save Scheduler" },
+                { m_Setting.GetOptionGroupLocaleID(Setting.kVersionGroup), "About" },
+
+                { m_Setting.GetOptionLabelLocaleID(nameof(Setting.ModVersion)), "Version" },
+                { m_Setting.GetOptionLabelLocaleID(nameof(Setting.Overview)), "Overview" },
+                { m_Setting.GetOptionLabelLocaleID(nameof(Setting.Features)), "Features" },
+                { m_Setting.GetOptionLabelLocaleID(nameof(Setting.GameAndEditor)), "Game and Editor" },
+
+                // Descriptions are separate from labels and property values in the
+                // game's options UI. Define each one to prevent raw localization keys
+                // from appearing in the right-hand description panel.
+                { m_Setting.GetOptionDescLocaleID(nameof(Setting.ModVersion)),
+                    "The version of Active Save Scheduler currently installed." },
+                { m_Setting.GetOptionDescLocaleID(nameof(Setting.Overview)),
+                    "A brief introduction to the purpose of Active Save Scheduler." },
+                { m_Setting.GetOptionDescLocaleID(nameof(Setting.Features)),
+                    "An overview of the scheduler's main features." },
+                { m_Setting.GetOptionDescLocaleID(nameof(Setting.GameAndEditor)),
+                    "Explains how reminders and saving behave in Game and Editor modes." },
+
+                { "ActiveSaveScheduler.Options.Info.Overview",
+                    "Active Save Scheduler helps protect your city by reminding you to save at configurable intervals. Its in-game panel shows the current save cycle and upcoming reminders without interrupting play." },
+                { "ActiveSaveScheduler.Options.Info.Features",
+                    "Configurable reminder interval and snooze duration\nThree escalating warning levels\nConfigurable interval limit and optional automatic save at the limit\nManual save control in the in-game panel\nDraggable panel with a position that is remembered between sessions" },
+                { "ActiveSaveScheduler.Options.Info.GameAndEditor",
+                    "Game: reminders, manual saving, and optional automatic saving at the configured limit. When alerts are enabled, vanilla autosave is temporarily disabled and its previous state is restored when alerts are turned off, unless you change the vanilla autosave setting yourself while the mod is active.\n\nEditor: reminder-only mode. Alerts continue beyond the configured interval limit; saving and automatic-save controls are not shown." },
 
                 { m_Setting.GetOptionGroupLocaleID(Setting.kGeneralGroup), "General" },
                 { m_Setting.GetOptionGroupLocaleID(Setting.kTimingGroup), "Timing" },
