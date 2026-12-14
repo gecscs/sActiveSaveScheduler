@@ -362,3 +362,4 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 /ActiveSaveScheduler/Library/ilpp.pid
+/ActiveSaveScheduler/UI/src/_active-save-scheduler-btn.svg
