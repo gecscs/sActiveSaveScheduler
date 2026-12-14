@@ -48,7 +48,7 @@ const register: ModRegistrar = (registry) => {
     // ));
     registry.append("Game", SchedulerPanel);
 
-    registry.append("Editor", Launcher);
+    // The Editor launcher is registered as a native EditorTool by SchedulerSystem.
     registry.append("Editor", SchedulerPanel);
 };
 

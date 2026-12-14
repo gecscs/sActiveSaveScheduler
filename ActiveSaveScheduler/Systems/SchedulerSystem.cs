@@ -6,6 +6,7 @@ using Colossal.Serialization.Entities;
 using Game;
 using Game.SceneFlow;
 using Game.Settings;
+using Game.UI.Editor;
 using Unity.Entities;
 
 namespace ActiveSaveScheduler.Systems
@@ -23,6 +24,7 @@ namespace ActiveSaveScheduler.Systems
         private Setting m_Setting;
         private bool m_IsActive;
         private bool m_IsEditorMode;
+        private SchedulerEditorTool m_EditorTool;
 
         private bool m_IsChangingVanillaAutoSave;
         private bool m_IsHandlingSettingsApplied;
@@ -40,6 +42,7 @@ namespace ActiveSaveScheduler.Systems
         public bool IsActive => m_IsActive;
         public bool IsEditorMode => m_IsEditorMode;
         public bool SaveInProgress => m_SaveInProgress;
+        public SchedulerEditorTool EditorTool => m_EditorTool;
 
         protected override void OnCreate()
         {
@@ -63,8 +66,13 @@ namespace ActiveSaveScheduler.Systems
 
         protected override void OnGamePreload(Purpose purpose, GameMode mode)
         {
+            UnregisterEditorTool();
+
             m_IsEditorMode = mode == GameMode.Editor;
             StopScheduler();
+
+            if (m_IsEditorMode)
+                RegisterEditorTool();
         }
 
         protected override void OnGameLoadingComplete(Purpose purpose, GameMode mode)
@@ -114,6 +122,79 @@ namespace ActiveSaveScheduler.Systems
 
             RestoreVanillaAutoSave();
             StopScheduler();
+        }
+
+        private void RegisterEditorTool()
+        {
+            if (m_EditorTool != null)
+                return;
+
+            EditorToolUISystem editorToolUISystem =
+                World.GetOrCreateSystemManaged<EditorToolUISystem>();
+
+            IEditorTool[] tools = editorToolUISystem.tools;
+            if (tools == null)
+                tools = Array.Empty<IEditorTool>();
+
+            for (int i = 0; i < tools.Length; i++)
+            {
+                if (tools[i].id == SchedulerEditorTool.ToolId)
+                {
+                    Mod.log.Info("An Editor tool with the Active Save Scheduler ID is already registered; skipping duplicate registration.");
+                    return;
+                }
+            }
+
+            m_EditorTool = new SchedulerEditorTool(World);
+            Array.Resize(ref tools, tools.Length + 1);
+            tools[tools.Length - 1] = m_EditorTool;
+            editorToolUISystem.tools = tools;
+
+            Mod.log.Info("Registered the Active Save Scheduler Editor toolbar tool.");
+        }
+
+        private void UnregisterEditorTool()
+        {
+            if (m_EditorTool == null)
+                return;
+
+            EditorToolUISystem editorToolUISystem =
+                World.GetExistingSystemManaged<EditorToolUISystem>();
+
+            if (editorToolUISystem != null)
+            {
+                if (editorToolUISystem.activeTool == m_EditorTool)
+                    editorToolUISystem.activeTool = null;
+
+                IEditorTool[] tools = editorToolUISystem.tools;
+                if (tools != null)
+                {
+                    int index = Array.IndexOf(tools, m_EditorTool);
+                    if (index >= 0)
+                    {
+                        IEditorTool[] updatedTools = new IEditorTool[tools.Length - 1];
+                        if (index > 0)
+                            Array.Copy(tools, 0, updatedTools, 0, index);
+                        if (index < tools.Length - 1)
+                        {
+                            Array.Copy(
+                                tools,
+                                index + 1,
+                                updatedTools,
+                                index,
+                                tools.Length - index - 1);
+                        }
+
+                        editorToolUISystem.tools = updatedTools;
+                    }
+                }
+            }
+            else
+            {
+                m_EditorTool.active = false;
+            }
+
+            m_EditorTool = null;
         }
 
         protected override void OnUpdate()
@@ -174,6 +255,7 @@ namespace ActiveSaveScheduler.Systems
             if (SharedSettings.instance != null)
                 SharedSettings.instance.general.onSettingsApplied -= OnVanillaSettingsApplied;
 
+            UnregisterEditorTool();
             StopScheduler();
             base.OnDestroy();
         }

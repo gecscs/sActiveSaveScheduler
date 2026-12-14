@@ -5,6 +5,7 @@ using Game;
 using Game.Settings;
 using Game.SceneFlow;
 using Game.UI;
+using Game.UI.Editor;
 using System;
 using Unity.Entities;
 
@@ -91,6 +92,7 @@ namespace ActiveSaveScheduler.Systems
             m_CanSnoozeBinding = AddValueBinding("CanSnooze", false);
 
             AddBinding(new TriggerBinding(Mod.ModId, "TogglePanel", TogglePanel));
+            AddBinding(new TriggerBinding(Mod.ModId, "ClosePanel", ClosePanel));
             AddBinding(new TriggerBinding<bool>(Mod.ModId, "SetAlertsEnabled", SetAlertsEnabled));
             AddBinding(new TriggerBinding<int, int>(Mod.ModId, "SetPanelPosition", SetPanelPosition));
 
@@ -211,12 +213,37 @@ namespace ActiveSaveScheduler.Systems
 
         private void TogglePanel()
         {
-            m_PanelOpenBinding.Update(!m_PanelOpenBinding.value);
+            if (m_PanelOpenBinding.value)
+                ClosePanel();
+            else
+                OpenPanel();
         }
 
         public void ClosePanel()
         {
             UpdateBinding(m_PanelOpenBinding, false);
+
+            if (GameManager.instance.gameMode != GameMode.Editor)
+                return;
+
+            World world = World.DefaultGameObjectInjectionWorld;
+            if (world == null || !world.IsCreated)
+                return;
+
+            SchedulerSystem scheduler = world.GetExistingSystemManaged<SchedulerSystem>();
+            EditorToolUISystem editorToolUISystem =
+                world.GetExistingSystemManaged<EditorToolUISystem>();
+
+            if (scheduler?.EditorTool != null &&
+                editorToolUISystem?.activeTool == scheduler.EditorTool)
+            {
+                editorToolUISystem.activeTool = null;
+            }
+        }
+
+        public void SetPanelOpenFromEditorTool(bool open)
+        {
+            UpdateBinding(m_PanelOpenBinding, open);
         }
 
         private void SaveNow()
@@ -327,6 +354,24 @@ namespace ActiveSaveScheduler.Systems
         public void OpenPanel()
         {
             UpdateBinding(m_PanelOpenBinding, true);
+
+            if (GameManager.instance.gameMode != GameMode.Editor)
+                return;
+
+            World world = World.DefaultGameObjectInjectionWorld;
+            if (world == null || !world.IsCreated)
+                return;
+
+            SchedulerSystem scheduler = world.GetExistingSystemManaged<SchedulerSystem>();
+            EditorToolUISystem editorToolUISystem =
+                world.GetExistingSystemManaged<EditorToolUISystem>();
+
+            if (scheduler?.EditorTool != null &&
+                editorToolUISystem != null &&
+                editorToolUISystem.activeTool != scheduler.EditorTool)
+            {
+                editorToolUISystem.activeTool = scheduler.EditorTool;
+            }
         }
 
         private void SetPanelPosition(int x, int y)

@@ -153,7 +153,7 @@ const SchedulerPanel = () => {
                                         type="button"
                                         className={`button_bvQ close-button_wKK ${styles.iconButton}`}
                                         title={translate(CLOSE_PANEL_KEY)}
-                                        onClick={() => trigger(CHANNEL, "TogglePanel")}
+                                        onClick={() => trigger(CHANNEL, "ClosePanel")}
                                     >
                                         <div
                                             className={`tinted-icon_iKo icon_PhD ${styles.iconGlyph}`}
