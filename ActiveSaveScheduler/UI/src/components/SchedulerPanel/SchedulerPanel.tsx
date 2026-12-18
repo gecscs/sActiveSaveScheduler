@@ -142,7 +142,8 @@ const SchedulerPanel = () => {
                                         <div
                                             className={`tinted-icon_iKo icon_PhD ${styles.iconGlyph}`}
                                             style={{
-                                                maskImage: "url(Media/Game/Icons/NewUI/Maintenance.svg)"
+                                                //maskImage: "url(Media/Game/Icons/NewUI/Maintenance.svg)"
+                                                maskImage: "url(Media/Glyphs/Gear.svg)"
                                             }}
                                         />
                                     </button>
