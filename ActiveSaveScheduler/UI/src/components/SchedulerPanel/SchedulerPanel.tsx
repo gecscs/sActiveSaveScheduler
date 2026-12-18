@@ -35,12 +35,12 @@ const COLLAPSE_KEY = "ActiveSaveScheduler.UI.CollapseTimers";
 const SETTINGS_KEY = "ActiveSaveScheduler.UI.Settings";
 const CLOSE_SETTINGS_KEY = "ActiveSaveScheduler.UI.CloseSettings";
 const SAVE_KEY = "ActiveSaveScheduler.UI.Save";
+const AUTOSAVE_KEY = "ActiveSaveScheduler.UI.Autosave";
 const SNOOZE_KEY = "ActiveSaveScheduler.UI.Snooze";
 const CLOSE_PANEL_KEY = "ActiveSaveScheduler.UI.ClosePanel";
 const AUTO_SAVE_ON_KEY = "ActiveSaveScheduler.UI.VanillaAutoSaveOn";
 const AUTO_SAVE_OFF_KEY = "ActiveSaveScheduler.UI.VanillaAutoSaveOff";
 const SAVING_KEY = "ActiveSaveScheduler.UI.Saving";
-const TEST_SAVE_SCREEN_KEY = "ActiveSaveScheduler.UI.TestSaveScreen";
 
 const formatDuration = (totalSeconds: number): string => {
     if (totalSeconds < 0) return "—";
@@ -280,22 +280,34 @@ const SchedulerPanel = () => {
                                     )}
 
                                     {!editorMode && (
-                                        <div className={styles.saveButton}>
-                                            <Button
-                                                onSelect={() => trigger(CHANNEL, "SaveNow")}
-                                            >
-                                                <span className={styles.saveButtonContent}>
-                                                    <span>{translate(SAVE_KEY)}</span>
+                                        <>
+                                            <div className={styles.saveButton}>
+                                                <Button
+                                                    onSelect={() => trigger(CHANNEL, "SaveNow")}
+                                                >
+                                                    <span className={styles.saveButtonContent}>
+                                                        <span>{translate(AUTOSAVE_KEY)}</span>
 
-                                                    {saveInProgress && (
-                                                        <span
-                                                            className={styles.savingSpinner}
-                                                            aria-hidden="true"
-                                                        />
-                                                    )}
-                                                </span>
-                                            </Button>
-                                        </div>
+                                                        {saveInProgress && (
+                                                            <span
+                                                                className={styles.savingSpinner}
+                                                                aria-hidden="true"
+                                                            />
+                                                        )}
+                                                    </span>
+                                                </Button>
+                                            </div>
+
+                                            <div className={styles.saveButton}>
+                                                <Button
+                                                    onSelect={() =>
+                                                        trigger(CHANNEL, "OpenSaveGameDialog")
+                                                    }
+                                                >
+                                                    {translate(SAVE_KEY)}
+                                                </Button>
+                                            </div>
+                                        </>
                                     )}
                                 </div>
                             )}
@@ -324,17 +336,6 @@ const SchedulerPanel = () => {
                                     <div className={styles.settingsContent}>
                                         <SchedulerSettings editorMode={editorMode} />
 
-                                        {!editorMode && (
-                                            <div className={styles.diagnosticAction}>
-                                                <Button
-                                                    onSelect={() =>
-                                                        trigger(CHANNEL, "TestOpenSaveGameScreen")
-                                                    }
-                                                >
-                                                    {translate(TEST_SAVE_SCREEN_KEY)}
-                                                </Button>
-                                            </div>
-                                        )}
                                     </div>
                                 </div>
                             )}

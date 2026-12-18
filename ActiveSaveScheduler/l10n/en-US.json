@@ -68,5 +68,5 @@
   "ActiveSaveScheduler.UI.SettingsIncrease": "Increase value",
   "ActiveSaveScheduler.UI.SettingsOn": "On",
   "ActiveSaveScheduler.UI.SettingsOff": "Off",
-  "ActiveSaveScheduler.UI.TestSaveScreen": "Test native Save Game screen"
+  "ActiveSaveScheduler.UI.Autosave": "Autosave"
 }

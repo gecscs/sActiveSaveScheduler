@@ -1,4 +1,4 @@
-
+﻿
 using ActiveSaveScheduler.Scheduling;
 using Colossal.UI.Binding;
 using Game;
@@ -39,6 +39,11 @@ namespace ActiveSaveScheduler.Systems
         private ValueBinding<bool> m_AlertVisibleBinding;
         private ValueBinding<bool> m_IsSnoozedBinding;
         private ValueBinding<bool> m_CanSnoozeBinding;
+
+        private bool m_SaveDialogOpen;
+        private bool m_SaveDialogSaveInProgress;
+        private int m_SaveDialogPauseMenuFrames;
+        private GameScreenUISystem.GameScreen m_SaveDialogReturnScreen;
 
         protected override void OnCreate()
         {
@@ -110,13 +115,22 @@ namespace ActiveSaveScheduler.Systems
                 Mod.ModId, "SetAutoSaveAtLimit", SetAutoSaveAtLimit));
 
             AddBinding(new TriggerBinding(Mod.ModId, "SaveNow", SaveNow));
-            AddBinding(new TriggerBinding(Mod.ModId, "TestOpenSaveGameScreen", TestOpenSaveGameScreen));
+            AddBinding(new TriggerBinding(Mod.ModId, "OpenSaveGameDialog", OpenSaveGameDialog));
             AddBinding(new TriggerBinding(Mod.ModId, "SnoozeAlert", SnoozeAlert));
+
+            GameManager.instance.onGameSaveLoad += OnGameSaveLoad;
+        }
+
+        protected override void OnDestroy()
+        {
+            GameManager.instance.onGameSaveLoad -= OnGameSaveLoad;
+            base.OnDestroy();
         }
 
         protected override void OnUpdate()
         {
             base.OnUpdate();
+            UpdateSaveDialogNavigation();
 
             UpdateBinding(
                 m_EditorModeBinding,
@@ -258,14 +272,49 @@ namespace ActiveSaveScheduler.Systems
         }
 
         /// <summary>
-        /// Diagnostic test for opening the game's native Save Game screen
-        /// without transitioning to the Main Menu. This does not initiate a save.
+        /// Opens the native in-game Save Game screen and remembers the screen
+        /// to return to when the dialog is dismissed or its save operation ends.
         /// </summary>
-        private void TestOpenSaveGameScreen()
+        private void OpenSaveGameDialog()
         {
             if (GameManager.instance.gameMode != GameMode.Game)
+                return;
+
+            GameScreenUISystem gameScreenSystem =
+                World.GetExistingSystemManaged<GameScreenUISystem>();
+
+            if (gameScreenSystem == null)
             {
-                Mod.log.Info("The native Save Game screen test is only available in Game mode.");
+                Mod.log.Error("Cannot open the native Save Game screen: GameScreenUISystem is unavailable.");
+                return;
+            }
+
+            GameScreenUISystem.GameScreen currentScreen =
+                gameScreenSystem.activeScreen;
+
+            if (currentScreen == GameScreenUISystem.GameScreen.SaveGame)
+                return;
+
+            m_SaveDialogReturnScreen = currentScreen;
+            m_SaveDialogOpen = true;
+            m_SaveDialogSaveInProgress = false;
+            m_SaveDialogPauseMenuFrames = 0;
+
+            Mod.log.Info(
+                $"Opening native Save Game screen. Return screen: {m_SaveDialogReturnScreen}.");
+
+            gameScreenSystem.SetScreen(
+                GameScreenUISystem.GameScreen.SaveGame);
+        }
+
+        private void UpdateSaveDialogNavigation()
+        {
+            if (!m_SaveDialogOpen)
+                return;
+
+            if (GameManager.instance.gameMode != GameMode.Game)
+            {
+                ClearSaveDialogNavigation();
                 return;
             }
 
@@ -274,21 +323,103 @@ namespace ActiveSaveScheduler.Systems
 
             if (gameScreenSystem == null)
             {
-                Mod.log.Error("Cannot test the native Save Game screen: GameScreenUISystem is unavailable.");
+                ClearSaveDialogNavigation();
                 return;
             }
 
-            GameScreenUISystem.GameScreen previousScreen =
+            GameScreenUISystem.GameScreen activeScreen =
                 gameScreenSystem.activeScreen;
 
-            Mod.log.Info(
-                $"Testing native Save Game screen. Current screen: {previousScreen}; menu active: {gameScreenSystem.isMenuActive}.");
+            if (activeScreen == GameScreenUISystem.GameScreen.SaveGame)
+            {
+                m_SaveDialogPauseMenuFrames = 0;
+                return;
+            }
 
-            gameScreenSystem.SetScreen(
-                GameScreenUISystem.GameScreen.SaveGame);
+            if (activeScreen == GameScreenUISystem.GameScreen.PauseMenu)
+            {
+                if (m_SaveDialogSaveInProgress)
+                    return;
 
-            Mod.log.Info(
-                $"Native Save Game screen request completed. Active screen is now: {gameScreenSystem.activeScreen}; menu active: {gameScreenSystem.isMenuActive}.");
+                // Allow the native save callback to signal the start of a save
+                // before interpreting PauseMenu as a Back-button dismissal.
+                m_SaveDialogPauseMenuFrames++;
+                if (m_SaveDialogPauseMenuFrames < 2)
+                    return;
+
+                RestoreSaveDialogReturnScreen(gameScreenSystem);
+                return;
+            }
+
+            if (activeScreen == m_SaveDialogReturnScreen)
+            {
+                ClearSaveDialogNavigation();
+                return;
+            }
+
+            // Do not override a different screen if the player navigates
+            // elsewhere while the native Save Game screen is open.
+            ClearSaveDialogNavigation();
+        }
+
+        private void OnGameSaveLoad(
+            string name,
+            string previewUri,
+            bool start,
+            bool success)
+        {
+            if (!m_SaveDialogOpen)
+                return;
+
+            GameScreenUISystem gameScreenSystem =
+                World.GetExistingSystemManaged<GameScreenUISystem>();
+
+            if (start)
+            {
+                if (gameScreenSystem != null &&
+                    gameScreenSystem.activeScreen == GameScreenUISystem.GameScreen.PauseMenu)
+                {
+                    m_SaveDialogSaveInProgress = true;
+                }
+
+                return;
+            }
+
+            if (!m_SaveDialogSaveInProgress)
+                return;
+
+            m_SaveDialogSaveInProgress = false;
+
+            if (gameScreenSystem != null &&
+                gameScreenSystem.activeScreen == GameScreenUISystem.GameScreen.PauseMenu)
+            {
+                RestoreSaveDialogReturnScreen(gameScreenSystem);
+            }
+        }
+
+        private void RestoreSaveDialogReturnScreen(
+            GameScreenUISystem gameScreenSystem)
+        {
+            GameScreenUISystem.GameScreen returnScreen =
+                m_SaveDialogReturnScreen;
+
+            ClearSaveDialogNavigation();
+
+            if (gameScreenSystem.activeScreen ==
+                GameScreenUISystem.GameScreen.PauseMenu &&
+                returnScreen != GameScreenUISystem.GameScreen.SaveGame)
+            {
+                Mod.log.Info(
+                    $"Returning from native Save Game screen to {returnScreen}.");
+                gameScreenSystem.SetScreen(returnScreen);
+            }
+        }
+
+        private void ClearSaveDialogNavigation()
+        {
+            m_SaveDialogOpen = false;
+            m_SaveDialogSaveInProgress = false;
+            m_SaveDialogPauseMenuFrames = 0;
         }
 
         private void SnoozeAlert()
