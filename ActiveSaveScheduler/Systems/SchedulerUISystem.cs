@@ -1,4 +1,4 @@
-﻿﻿
+﻿
 using ActiveSaveScheduler.Scheduling;
 using Colossal.UI.Binding;
 using Colossal.IO.AssetDatabase;
@@ -29,6 +29,8 @@ namespace ActiveSaveScheduler.Systems
         private ValueBinding<bool> m_AlertsActiveBinding;
         private ValueBinding<bool> m_AutoSaveActiveBinding;
         private ValueBinding<bool> m_SaveInProgressBinding;
+        private ValueBinding<bool> m_AutoSaveButtonInProgressBinding;
+        private ValueBinding<bool> m_SaveButtonInProgressBinding;
         private ValueBinding<bool> m_EditorModeBinding;
 
         private ValueBinding<int> m_AlertIntervalMinutesBinding;
@@ -48,6 +50,8 @@ namespace ActiveSaveScheduler.Systems
         private bool m_SaveDialogOpen;
         private bool m_SaveDialogSaveInProgress;
         private bool m_NativeSaveInProgress;
+        private bool m_DirectSaveRequested;
+        private bool m_SaveButtonInProgress;
         private int m_SaveDialogPauseMenuFrames;
         private GameScreenUISystem.GameScreen m_SaveDialogReturnScreen;
 
@@ -75,6 +79,8 @@ namespace ActiveSaveScheduler.Systems
                 SharedSettings.instance.general.autoSave);
 
             m_SaveInProgressBinding = AddValueBinding("SaveInProgress", false);
+            m_AutoSaveButtonInProgressBinding = AddValueBinding("AutoSaveButtonInProgress", false);
+            m_SaveButtonInProgressBinding = AddValueBinding("SaveButtonInProgress", false);
             m_EditorModeBinding = AddValueBinding(
                 "EditorMode",
                 GameManager.instance.gameMode == GameMode.Editor);
@@ -168,6 +174,8 @@ namespace ActiveSaveScheduler.Systems
             {
                 PublishEmptySnapshot();
                 UpdateBinding(m_SaveInProgressBinding, false);
+                UpdateBinding(m_AutoSaveButtonInProgressBinding, false);
+                UpdateBinding(m_SaveButtonInProgressBinding, false);
                 return;
             }
 
@@ -178,12 +186,20 @@ namespace ActiveSaveScheduler.Systems
             {
                 PublishEmptySnapshot();
                 UpdateBinding(m_SaveInProgressBinding, false);
+                UpdateBinding(m_AutoSaveButtonInProgressBinding, false);
+                UpdateBinding(m_SaveButtonInProgressBinding, false);
                 return;
             }
 
             UpdateBinding(
                 m_SaveInProgressBinding,
                 scheduler.SaveInProgress || m_NativeSaveInProgress);
+            UpdateBinding(
+                m_AutoSaveButtonInProgressBinding,
+                scheduler.SaveInProgress);
+            UpdateBinding(
+                m_SaveButtonInProgressBinding,
+                m_SaveButtonInProgress);
 
             if (!scheduler.IsActive || scheduler.CurrentSnapshot == null)
             {
@@ -368,11 +384,13 @@ namespace ActiveSaveScheduler.Systems
                 // SafeQuickSave queues QuickSave(), which creates/captures the
                 // preview render target itself. This avoids the null preview
                 // texture from MenuUISystem.SaveGame when no dialog is open.
+                m_DirectSaveRequested = true;
                 quickSaveHandler.Invoke(menuSystem, null);
                 Mod.log.Info($"Direct Save requested with filename '{saveName}'.");
             }
             catch (Exception exception)
             {
+                m_DirectSaveRequested = false;
                 Mod.log.Error(
                     $"Direct Save failed before the native save could start: {exception}");
             }
@@ -503,6 +521,19 @@ namespace ActiveSaveScheduler.Systems
             bool success)
         {
             m_NativeSaveInProgress = start;
+
+            if (start)
+            {
+                if (m_DirectSaveRequested || m_SaveDialogOpen)
+                {
+                    m_SaveButtonInProgress = true;
+                    m_DirectSaveRequested = false;
+                }
+            }
+            else
+            {
+                m_SaveButtonInProgress = false;
+            }
 
             if (!m_SaveDialogOpen)
                 return;

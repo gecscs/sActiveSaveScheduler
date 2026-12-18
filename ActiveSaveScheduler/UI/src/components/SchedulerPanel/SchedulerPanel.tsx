@@ -16,6 +16,8 @@ import {
     canSnooze$,
     autoSaveActive$,
     saveInProgress$,
+    autoSaveButtonInProgress$,
+    saveButtonInProgress$,
     editorMode$,
     saveAction$
 } from "../../bindings";
@@ -70,6 +72,8 @@ const SchedulerPanel = () => {
     const canSnooze = useValue(canSnooze$);
     const autoSaveActive = useValue(autoSaveActive$);
     const saveInProgress = useValue(saveInProgress$);
+    const autoSaveButtonInProgress = useValue(autoSaveButtonInProgress$);
+    const saveButtonInProgress = useValue(saveButtonInProgress$);
     const editorMode = useValue(editorMode$);
     const saveAction = useValue(saveAction$);
 
@@ -290,7 +294,7 @@ const SchedulerPanel = () => {
                                                     <span className={styles.saveButtonContent}>
                                                         <span>{translate(AUTOSAVE_KEY)}</span>
 
-                                                        {saveInProgress && (
+                                                        {autoSaveButtonInProgress && (
                                                             <span
                                                                 className={styles.savingSpinner}
                                                                 aria-hidden="true"
@@ -311,7 +315,16 @@ const SchedulerPanel = () => {
                                                         )
                                                     }
                                                 >
-                                                    {translate(SAVE_KEY)}
+                                                    <span className={styles.saveButtonContent}>
+                                                        <span>{translate(SAVE_KEY)}</span>
+
+                                                        {saveButtonInProgress && (
+                                                            <span
+                                                                className={styles.savingSpinner}
+                                                                aria-hidden="true"
+                                                            />
+                                                        )}
+                                                    </span>
                                                 </Button>
                                             </div>
                                         </>
