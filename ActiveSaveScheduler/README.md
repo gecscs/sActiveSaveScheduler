@@ -97,9 +97,10 @@ Thanks to the people and projects whose work, tools, feedback, and contributions
 - **Mod author:** 0belix
 - **Code, research, and testing:** 0belix
 - **Special thanks:** 
-	- Honu (River-mochi) for supporting the idea, expanding it by sugesting the Editor implementation, and for using some of the Civil Engineer mod's code to help understand some of the underlying systems. 
+	- Honu (River-mochi) for supporting the idea, expanding it by sugesting the Editor implementation, and for using some of the Civil Engineer mod's code to help understand some of the underlying systems, testing and feedback. 
 	- Nullpinter for pointing me in the right direction to begin with and providing some initial snippets showing how to explore the game's autosaving system.
-
+	- ElGendo87 for testing and feedback.
+	- MayorCheeks for testing and feedback. 
 ---
 
 ## AI Disclaimer
