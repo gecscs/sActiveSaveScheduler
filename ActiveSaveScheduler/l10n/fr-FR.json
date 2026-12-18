@@ -67,5 +67,6 @@
   "ActiveSaveScheduler.UI.SettingsDecrease": "Diminuer la valeur",
   "ActiveSaveScheduler.UI.SettingsIncrease": "Augmenter la valeur",
   "ActiveSaveScheduler.UI.SettingsOn": "Activé",
-  "ActiveSaveScheduler.UI.SettingsOff": "Désactivé"
+  "ActiveSaveScheduler.UI.SettingsOff": "Désactivé",
+  "ActiveSaveScheduler.UI.TestSaveScreen": "Tester l’écran natif de sauvegarde"
 }

@@ -67,5 +67,6 @@
   "ActiveSaveScheduler.UI.SettingsDecrease": "Diminuisci valore",
   "ActiveSaveScheduler.UI.SettingsIncrease": "Aumenta valore",
   "ActiveSaveScheduler.UI.SettingsOn": "Attivo",
-  "ActiveSaveScheduler.UI.SettingsOff": "Disattivo"
+  "ActiveSaveScheduler.UI.SettingsOff": "Disattivo",
+  "ActiveSaveScheduler.UI.TestSaveScreen": "Prova la schermata di salvataggio nativa"
 }

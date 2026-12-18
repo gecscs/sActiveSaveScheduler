@@ -6,6 +6,7 @@ using Game.Settings;
 using Game.SceneFlow;
 using Game.UI;
 using Game.UI.Editor;
+using Game.UI.InGame;
 using System;
 using Unity.Entities;
 
@@ -109,6 +110,7 @@ namespace ActiveSaveScheduler.Systems
                 Mod.ModId, "SetAutoSaveAtLimit", SetAutoSaveAtLimit));
 
             AddBinding(new TriggerBinding(Mod.ModId, "SaveNow", SaveNow));
+            AddBinding(new TriggerBinding(Mod.ModId, "TestOpenSaveGameScreen", TestOpenSaveGameScreen));
             AddBinding(new TriggerBinding(Mod.ModId, "SnoozeAlert", SnoozeAlert));
         }
 
@@ -253,6 +255,40 @@ namespace ActiveSaveScheduler.Systems
 
             SchedulerSystem scheduler = GetSchedulerSystem();
             scheduler?.SaveNow();
+        }
+
+        /// <summary>
+        /// Diagnostic test for opening the game's native Save Game screen
+        /// without transitioning to the Main Menu. This does not initiate a save.
+        /// </summary>
+        private void TestOpenSaveGameScreen()
+        {
+            if (GameManager.instance.gameMode != GameMode.Game)
+            {
+                Mod.log.Info("The native Save Game screen test is only available in Game mode.");
+                return;
+            }
+
+            GameScreenUISystem gameScreenSystem =
+                World.GetExistingSystemManaged<GameScreenUISystem>();
+
+            if (gameScreenSystem == null)
+            {
+                Mod.log.Error("Cannot test the native Save Game screen: GameScreenUISystem is unavailable.");
+                return;
+            }
+
+            GameScreenUISystem.GameScreen previousScreen =
+                gameScreenSystem.activeScreen;
+
+            Mod.log.Info(
+                $"Testing native Save Game screen. Current screen: {previousScreen}; menu active: {gameScreenSystem.isMenuActive}.");
+
+            gameScreenSystem.SetScreen(
+                GameScreenUISystem.GameScreen.SaveGame);
+
+            Mod.log.Info(
+                $"Native Save Game screen request completed. Active screen is now: {gameScreenSystem.activeScreen}; menu active: {gameScreenSystem.isMenuActive}.");
         }
 
         private void SnoozeAlert()

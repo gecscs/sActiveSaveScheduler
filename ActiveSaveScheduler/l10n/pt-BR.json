@@ -67,5 +67,6 @@
   "ActiveSaveScheduler.UI.SettingsDecrease": "Diminuir valor",
   "ActiveSaveScheduler.UI.SettingsIncrease": "Aumentar valor",
   "ActiveSaveScheduler.UI.SettingsOn": "Ligado",
-  "ActiveSaveScheduler.UI.SettingsOff": "Desligado"
+  "ActiveSaveScheduler.UI.SettingsOff": "Desligado",
+  "ActiveSaveScheduler.UI.TestSaveScreen": "Testar a tela nativa de salvar jogo"
 }

@@ -67,5 +67,6 @@
   "ActiveSaveScheduler.UI.SettingsDecrease": "減少數值",
   "ActiveSaveScheduler.UI.SettingsIncrease": "增加數值",
   "ActiveSaveScheduler.UI.SettingsOn": "開",
-  "ActiveSaveScheduler.UI.SettingsOff": "關"
+  "ActiveSaveScheduler.UI.SettingsOff": "關",
+  "ActiveSaveScheduler.UI.TestSaveScreen": "測試遊戲原生儲存畫面"
 }

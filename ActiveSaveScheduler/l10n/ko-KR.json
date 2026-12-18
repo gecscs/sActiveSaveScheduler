@@ -67,5 +67,6 @@
   "ActiveSaveScheduler.UI.SettingsDecrease": "값 줄이기",
   "ActiveSaveScheduler.UI.SettingsIncrease": "값 늘리기",
   "ActiveSaveScheduler.UI.SettingsOn": "켜짐",
-  "ActiveSaveScheduler.UI.SettingsOff": "꺼짐"
+  "ActiveSaveScheduler.UI.SettingsOff": "꺼짐",
+  "ActiveSaveScheduler.UI.TestSaveScreen": "기본 저장 화면 테스트"
 }

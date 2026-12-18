@@ -67,5 +67,6 @@
   "ActiveSaveScheduler.UI.SettingsDecrease": "値を減らす",
   "ActiveSaveScheduler.UI.SettingsIncrease": "値を増やす",
   "ActiveSaveScheduler.UI.SettingsOn": "オン",
-  "ActiveSaveScheduler.UI.SettingsOff": "オフ"
+  "ActiveSaveScheduler.UI.SettingsOff": "オフ",
+  "ActiveSaveScheduler.UI.TestSaveScreen": "ゲームの標準セーブ画面をテスト"
 }

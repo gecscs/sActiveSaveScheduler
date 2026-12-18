@@ -67,5 +67,6 @@
   "ActiveSaveScheduler.UI.SettingsDecrease": "Zmniejsz wartość",
   "ActiveSaveScheduler.UI.SettingsIncrease": "Zwiększ wartość",
   "ActiveSaveScheduler.UI.SettingsOn": "Wł.",
-  "ActiveSaveScheduler.UI.SettingsOff": "Wył."
+  "ActiveSaveScheduler.UI.SettingsOff": "Wył.",
+  "ActiveSaveScheduler.UI.TestSaveScreen": "Przetestuj natywny ekran zapisu gry"
 }

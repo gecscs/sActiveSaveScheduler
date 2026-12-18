@@ -40,6 +40,7 @@ const CLOSE_PANEL_KEY = "ActiveSaveScheduler.UI.ClosePanel";
 const AUTO_SAVE_ON_KEY = "ActiveSaveScheduler.UI.VanillaAutoSaveOn";
 const AUTO_SAVE_OFF_KEY = "ActiveSaveScheduler.UI.VanillaAutoSaveOff";
 const SAVING_KEY = "ActiveSaveScheduler.UI.Saving";
+const TEST_SAVE_SCREEN_KEY = "ActiveSaveScheduler.UI.TestSaveScreen";
 
 const formatDuration = (totalSeconds: number): string => {
     if (totalSeconds < 0) return "—";
@@ -322,6 +323,18 @@ const SchedulerPanel = () => {
 
                                     <div className={styles.settingsContent}>
                                         <SchedulerSettings editorMode={editorMode} />
+
+                                        {!editorMode && (
+                                            <div className={styles.diagnosticAction}>
+                                                <Button
+                                                    onSelect={() =>
+                                                        trigger(CHANNEL, "TestOpenSaveGameScreen")
+                                                    }
+                                                >
+                                                    {translate(TEST_SAVE_SCREEN_KEY)}
+                                                </Button>
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                             )}

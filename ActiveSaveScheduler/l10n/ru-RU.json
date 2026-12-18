@@ -67,5 +67,6 @@
   "ActiveSaveScheduler.UI.SettingsDecrease": "Уменьшить значение",
   "ActiveSaveScheduler.UI.SettingsIncrease": "Увеличить значение",
   "ActiveSaveScheduler.UI.SettingsOn": "Вкл.",
-  "ActiveSaveScheduler.UI.SettingsOff": "Выкл."
+  "ActiveSaveScheduler.UI.SettingsOff": "Выкл.",
+  "ActiveSaveScheduler.UI.TestSaveScreen": "Проверить штатный экран сохранения"
 }

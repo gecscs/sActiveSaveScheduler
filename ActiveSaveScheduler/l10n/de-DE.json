@@ -67,5 +67,6 @@
   "ActiveSaveScheduler.UI.SettingsDecrease": "Wert verringern",
   "ActiveSaveScheduler.UI.SettingsIncrease": "Wert erhöhen",
   "ActiveSaveScheduler.UI.SettingsOn": "Ein",
-  "ActiveSaveScheduler.UI.SettingsOff": "Aus"
+  "ActiveSaveScheduler.UI.SettingsOff": "Aus",
+  "ActiveSaveScheduler.UI.TestSaveScreen": "Nativen Spielstand-Bildschirm testen"
 }
