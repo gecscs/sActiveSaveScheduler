@@ -68,5 +68,10 @@
   "ActiveSaveScheduler.UI.SettingsIncrease": "Zwiększ wartość",
   "ActiveSaveScheduler.UI.SettingsOn": "Wł.",
   "ActiveSaveScheduler.UI.SettingsOff": "Wył.",
-  "ActiveSaveScheduler.UI.Autosave": "Autozapis"
+  "ActiveSaveScheduler.UI.Autosave": "Autozapis",
+  "@group.save": "Przycisk zapisu",
+  "@label.saveaction": "Działanie przycisku zapisu",
+  "@desc.saveaction": "Wybierz, czy Zapisz natychmiast tworzy nowy zapis z kolejnym wolnym numerem nazwy miasta, czy otwiera ekran zapisu gry. Bezpośredni zapis nigdy nie nadpisuje istniejącego zapisu.",
+  "@enum.saveaction.direct": "Zapisz natychmiast",
+  "@enum.saveaction.dialog": "Otwórz ekran zapisu"
 }

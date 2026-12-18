@@ -68,5 +68,10 @@
   "ActiveSaveScheduler.UI.SettingsIncrease": "增加數值",
   "ActiveSaveScheduler.UI.SettingsOn": "開",
   "ActiveSaveScheduler.UI.SettingsOff": "關",
-  "ActiveSaveScheduler.UI.Autosave": "自動儲存"
+  "ActiveSaveScheduler.UI.Autosave": "自動儲存",
+  "@group.save": "儲存按鈕",
+  "@label.saveaction": "儲存按鈕動作",
+  "@desc.saveaction": "選擇「立即儲存」是使用城市名稱的下一個可用編號建立新存檔，還是開啟遊戲原生儲存畫面。直接儲存不會覆寫現有存檔。",
+  "@enum.saveaction.direct": "立即儲存",
+  "@enum.saveaction.dialog": "開啟儲存畫面"
 }

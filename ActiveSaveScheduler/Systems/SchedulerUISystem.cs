@@ -1,12 +1,16 @@
-﻿
+﻿﻿
 using ActiveSaveScheduler.Scheduling;
 using Colossal.UI.Binding;
+using Colossal.IO.AssetDatabase;
 using Game;
 using Game.Settings;
 using Game.SceneFlow;
 using Game.UI;
 using Game.UI.Editor;
 using Game.UI.InGame;
+using Game.UI.Menu;
+using Game.Assets;
+using System.Reflection;
 using System;
 using Unity.Entities;
 
@@ -31,6 +35,7 @@ namespace ActiveSaveScheduler.Systems
         private ValueBinding<int> m_SnoozeDurationMinutesBinding;
         private ValueBinding<int> m_AllowedIntervalsBinding;
         private ValueBinding<bool> m_AutoSaveAtLimitBinding;
+        private ValueBinding<int> m_SaveActionBinding;
 
         private ValueBinding<int> m_ElapsedSecondsBinding;
         private ValueBinding<int> m_TimeUntilDeadlineSecondsBinding;
@@ -42,6 +47,7 @@ namespace ActiveSaveScheduler.Systems
 
         private bool m_SaveDialogOpen;
         private bool m_SaveDialogSaveInProgress;
+        private bool m_NativeSaveInProgress;
         private int m_SaveDialogPauseMenuFrames;
         private GameScreenUISystem.GameScreen m_SaveDialogReturnScreen;
 
@@ -89,6 +95,10 @@ namespace ActiveSaveScheduler.Systems
                 "AutoSaveAtLimit",
                 setting.AutoSaveAtLimit);
 
+            m_SaveActionBinding = AddValueBinding(
+                "SaveAction",
+                (int)setting.SaveAction);
+
             m_ElapsedSecondsBinding = AddValueBinding("ElapsedSeconds", -1);
             m_TimeUntilDeadlineSecondsBinding = AddValueBinding("TimeUntilDeadlineSeconds", -1);
             m_TimeUntilNextAlertSecondsBinding = AddValueBinding("TimeUntilNextAlertSeconds", -1);
@@ -115,6 +125,7 @@ namespace ActiveSaveScheduler.Systems
                 Mod.ModId, "SetAutoSaveAtLimit", SetAutoSaveAtLimit));
 
             AddBinding(new TriggerBinding(Mod.ModId, "SaveNow", SaveNow));
+            AddBinding(new TriggerBinding(Mod.ModId, "DirectSave", DirectSave));
             AddBinding(new TriggerBinding(Mod.ModId, "OpenSaveGameDialog", OpenSaveGameDialog));
             AddBinding(new TriggerBinding(Mod.ModId, "SnoozeAlert", SnoozeAlert));
 
@@ -148,6 +159,7 @@ namespace ActiveSaveScheduler.Systems
                 UpdateBinding(m_SnoozeDurationMinutesBinding, setting.SnoozeDurationMinutes);
                 UpdateBinding(m_AllowedIntervalsBinding, setting.AllowedIntervals);
                 UpdateBinding(m_AutoSaveAtLimitBinding, setting.AutoSaveAtLimit);
+                UpdateBinding(m_SaveActionBinding, (int)setting.SaveAction);
             }
 
             World world = World.DefaultGameObjectInjectionWorld;
@@ -169,7 +181,9 @@ namespace ActiveSaveScheduler.Systems
                 return;
             }
 
-            UpdateBinding(m_SaveInProgressBinding, scheduler.SaveInProgress);
+            UpdateBinding(
+                m_SaveInProgressBinding,
+                scheduler.SaveInProgress || m_NativeSaveInProgress);
 
             if (!scheduler.IsActive || scheduler.CurrentSnapshot == null)
             {
@@ -272,6 +286,126 @@ namespace ActiveSaveScheduler.Systems
         }
 
         /// <summary>
+        /// Saves immediately using the first available city-name iteration,
+        /// while delegating the actual operation to the game's native save handler.
+        /// </summary>
+        private void DirectSave()
+        {
+            if (GameManager.instance.gameMode != GameMode.Game ||
+                m_NativeSaveInProgress ||
+                m_SaveDialogOpen)
+            {
+                return;
+            }
+
+            SchedulerSystem scheduler = GetSchedulerSystem();
+            if (scheduler != null && scheduler.SaveInProgress)
+                return;
+
+            try
+            {
+                MenuUISystem menuSystem =
+                    World.GetExistingSystemManaged<MenuUISystem>();
+
+                if (menuSystem == null)
+                {
+                    Mod.log.Error("Cannot perform Direct Save: MenuUISystem is unavailable.");
+                    return;
+                }
+
+                SaveInfo saveInfo = menuSystem.GetSaveInfo(autoSave: false);
+                string cityName = string.IsNullOrWhiteSpace(saveInfo.cityName)
+                    ? "SaveGame"
+                    : saveInfo.cityName.Trim();
+
+                var targetDatabase = MenuHelpers.GetSanitizedCloudTarget(
+                    SharedSettings.instance.userState.lastCloudTarget).db;
+
+                string saveName = GetNextAvailableSaveName(
+                    targetDatabase,
+                    cityName);
+
+                // The native Save Game dialog's SafeSaveGame path expects a
+                // preview texture supplied by the open dialog. Calling it while
+                // the dialog is closed produces a null preview texture inside
+                // GameManager.Save. Use the native QuickSave pipeline instead:
+                // it creates and captures its own RenderTexture, builds native
+                // SaveInfo metadata, handles the destination, and queues the save.
+                // We replace its proposed name with the unused city-name iteration
+                // selected above, so this does not overwrite the previous save.
+                const BindingFlags flags =
+                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+
+                FieldInfo lastSaveNameField = typeof(MenuUISystem).GetField(
+                    "m_LastSaveNameBinding", flags);
+                FieldInfo lastSelectedCloudTargetField = typeof(MenuUISystem).GetField(
+                    "m_LastSelectedCloudTarget", flags);
+                MethodInfo quickSaveHandler = typeof(MenuUISystem).GetMethod(
+                    "SafeQuickSave", flags);
+
+                if (lastSaveNameField == null ||
+                    lastSelectedCloudTargetField == null ||
+                    quickSaveHandler == null)
+                {
+                    Mod.log.Error(
+                        "Cannot perform Direct Save: one or more native QuickSave members were not found.");
+                    return;
+                }
+
+                ValueBinding<string> lastSaveNameBinding =
+                    lastSaveNameField.GetValue(menuSystem) as ValueBinding<string>;
+                if (lastSaveNameBinding == null)
+                {
+                    Mod.log.Error(
+                        "Cannot perform Direct Save: native last-save-name binding is unavailable.");
+                    return;
+                }
+
+                string selectedCloudTarget = SharedSettings.instance.userState.lastCloudTarget;
+                lastSaveNameBinding.Update(saveName);
+                lastSelectedCloudTargetField.SetValue(menuSystem, selectedCloudTarget);
+
+                // SafeQuickSave queues QuickSave(), which creates/captures the
+                // preview render target itself. This avoids the null preview
+                // texture from MenuUISystem.SaveGame when no dialog is open.
+                quickSaveHandler.Invoke(menuSystem, null);
+                Mod.log.Info($"Direct Save requested with filename '{saveName}'.");
+            }
+            catch (Exception exception)
+            {
+                Mod.log.Error(
+                    $"Direct Save failed before the native save could start: {exception}");
+            }
+        }
+
+        private static string GetNextAvailableSaveName(
+            ILocalAssetDatabase database,
+            string cityName)
+        {
+            if (!SaveNameExists(database, cityName))
+                return cityName;
+
+            for (int iteration = 2; iteration < int.MaxValue; iteration++)
+            {
+                string candidate = $"{cityName} {iteration}";
+                if (!SaveNameExists(database, candidate))
+                    return candidate;
+            }
+
+            throw new InvalidOperationException(
+                "No available save-name iteration could be found.");
+        }
+
+        private static bool SaveNameExists(
+            ILocalAssetDatabase database,
+            string saveName)
+        {
+            return database.Exists<PackageAsset>(
+                SaveHelpers.GetAssetDataPath<SaveGameMetadata>(database, saveName),
+                out PackageAsset existingAsset);
+        }
+
+        /// <summary>
         /// Opens the native in-game Save Game screen and remembers the screen
         /// to return to when the dialog is dismissed or its save operation ends.
         /// </summary>
@@ -368,6 +502,8 @@ namespace ActiveSaveScheduler.Systems
             bool start,
             bool success)
         {
+            m_NativeSaveInProgress = start;
+
             if (!m_SaveDialogOpen)
                 return;
 

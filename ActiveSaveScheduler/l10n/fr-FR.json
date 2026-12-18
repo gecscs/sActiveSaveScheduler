@@ -68,5 +68,10 @@
   "ActiveSaveScheduler.UI.SettingsIncrease": "Augmenter la valeur",
   "ActiveSaveScheduler.UI.SettingsOn": "Activé",
   "ActiveSaveScheduler.UI.SettingsOff": "Désactivé",
-  "ActiveSaveScheduler.UI.Autosave": "Sauvegarde automatique"
+  "ActiveSaveScheduler.UI.Autosave": "Sauvegarde automatique",
+  "@group.save": "Bouton Enregistrer",
+  "@label.saveaction": "Action du bouton Enregistrer",
+  "@desc.saveaction": "Choisissez si Enregistrer immédiatement crée une nouvelle sauvegarde avec le prochain numéro disponible du nom de la ville ou ouvre l’écran de sauvegarde du jeu. L’enregistrement direct n’écrase jamais une sauvegarde existante.",
+  "@enum.saveaction.direct": "Enregistrer immédiatement",
+  "@enum.saveaction.dialog": "Ouvrir la fenêtre de sauvegarde"
 }

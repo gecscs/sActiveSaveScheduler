@@ -23,7 +23,8 @@ The mod also supports the game's **Editor** with a reminder-only mode.
 - **Escalating warnings** — reminders progress through three warning levels as the save cycle advances.
 - **Snooze** — temporarily dismiss a reminder without resetting or extending the save cycle.
 - **Optional automatic save** — start a save when the configured interval limit is reached.
-- **Manual save control** — start a save directly from the panel while playing a game.
+- **Manual save control** — use the panel to create a new save immediately or open the native Save Game screen.
+- **Non-overwriting Direct Save** — create a new save using the first available city-name iteration (for example, `My City`, `My City 2`, `My City 3`).
 - **Live timers** — view the elapsed cycle, time until the configured limit, and time until the next reminder.
 - **Draggable panel** — position the panel where it suits your interface; its position is remembered between sessions.
 - **Editor support** — keep receiving reminders while working in the map or asset editor.
@@ -68,6 +69,7 @@ The in-game panel provides quick access to the main controls:
 - **Snooze duration** — set how long a reminder is dismissed.
 - **Allowed intervals** — set the interval limit used by the scheduler.
 - **Automatic save at limit** — choose whether the mod starts a save when the limit is reached (Game mode only).
+- **Save button action** — choose between **Save immediately**, which creates a new save using the next available city-name iteration without overwriting an existing save, and **Open Save Game dialog**, which opens the game's native save screen.
 
 The game's Mod Options page also exposes the warning escalation thresholds and other mod settings.
 
@@ -84,6 +86,7 @@ Changing a scheduling parameter starts a fresh timing cycle so the new configura
 | Warning level 2 | Interval 3 |
 | Warning level 3 | Interval 5 |
 | Automatic save at limit | Enabled |
+| Save button action | Open Save Game dialog |
 
 With the defaults, the first reminder is issued after 10 minutes, warning level 2 begins at 30 minutes, warning level 3 begins at 50 minutes, and the automatic-save limit is reached at 60 minutes if automatic saving is enabled.
 

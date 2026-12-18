@@ -29,6 +29,7 @@ namespace ActiveSaveScheduler.Localization
                 { "@group.timing", setting.GetOptionGroupLocaleID(Setting.kTimingGroup) },
                 { "@group.warning", setting.GetOptionGroupLocaleID(Setting.kWarningGroup) },
                 { "@group.automation", setting.GetOptionGroupLocaleID(Setting.kAutomationGroup) },
+                { "@group.save", setting.GetOptionGroupLocaleID(Setting.kSaveGroup) },
 
                 { "@label.version", setting.GetOptionLabelLocaleID(nameof(Setting.ModVersion)) },
                 { "@desc.version", setting.GetOptionDescLocaleID(nameof(Setting.ModVersion)) },
@@ -55,6 +56,10 @@ namespace ActiveSaveScheduler.Localization
                 { "@desc.autosave", setting.GetOptionDescLocaleID(nameof(Setting.AutoSaveAtLimit)) },
                 { "@label.restore", setting.GetOptionLabelLocaleID(nameof(Setting.RestoreAlertsState)) },
                 { "@desc.restore", setting.GetOptionDescLocaleID(nameof(Setting.RestoreAlertsState)) },
+                { "@label.saveaction", setting.GetOptionLabelLocaleID(nameof(Setting.SaveAction)) },
+                { "@desc.saveaction", setting.GetOptionDescLocaleID(nameof(Setting.SaveAction)) },
+                { "@enum.saveaction.direct", setting.GetEnumValueLocaleID(Setting.SaveButtonAction.DirectSave) },
+                { "@enum.saveaction.dialog", setting.GetEnumValueLocaleID(Setting.SaveButtonAction.OpenSaveGameDialog) },
             };
 
             foreach (var pair in dynamicKeys)

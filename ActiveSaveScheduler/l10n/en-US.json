@@ -68,5 +68,10 @@
   "ActiveSaveScheduler.UI.SettingsIncrease": "Increase value",
   "ActiveSaveScheduler.UI.SettingsOn": "On",
   "ActiveSaveScheduler.UI.SettingsOff": "Off",
-  "ActiveSaveScheduler.UI.Autosave": "Autosave"
+  "ActiveSaveScheduler.UI.Autosave": "Autosave",
+  "@group.save": "Save button",
+  "@label.saveaction": "Save button action",
+  "@desc.saveaction": "Choose whether Save immediately creates a new save using the next available city-name iteration, or opens the native Save Game screen. Direct Save never overwrites an existing save.",
+  "@enum.saveaction.direct": "Save immediately",
+  "@enum.saveaction.dialog": "Open Save Game dialog"
 }

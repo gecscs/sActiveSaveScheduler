@@ -37,3 +37,5 @@ export const warningLevel$ = bindValue<number>(CHANNEL, "WarningLevel", 0);
 export const alertVisible$ = bindValue<boolean>(CHANNEL, "AlertVisible", false);
 export const isSnoozed$ = bindValue<boolean>(CHANNEL, "IsSnoozed", false);
 export const canSnooze$ = bindValue<boolean>(CHANNEL, "CanSnooze", false);
+
+export const saveAction$ = bindValue<number>(CHANNEL, "SaveAction", 1);

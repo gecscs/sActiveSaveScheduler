@@ -68,5 +68,10 @@
   "ActiveSaveScheduler.UI.SettingsIncrease": "値を増やす",
   "ActiveSaveScheduler.UI.SettingsOn": "オン",
   "ActiveSaveScheduler.UI.SettingsOff": "オフ",
-  "ActiveSaveScheduler.UI.Autosave": "オートセーブ"
+  "ActiveSaveScheduler.UI.Autosave": "オートセーブ",
+  "@group.save": "保存ボタン",
+  "@label.saveaction": "保存ボタンの動作",
+  "@desc.saveaction": "「すぐに保存」は都市名の次に使用可能な番号で新しいセーブを作成するか、ゲーム標準の保存画面を開くかを選択します。直接保存で既存のセーブが上書きされることはありません。",
+  "@enum.saveaction.direct": "すぐに保存",
+  "@enum.saveaction.dialog": "保存画面を開く"
 }

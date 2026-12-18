@@ -68,5 +68,10 @@
   "ActiveSaveScheduler.UI.SettingsIncrease": "增大数值",
   "ActiveSaveScheduler.UI.SettingsOn": "开",
   "ActiveSaveScheduler.UI.SettingsOff": "关",
-  "ActiveSaveScheduler.UI.Autosave": "自动保存"
+  "ActiveSaveScheduler.UI.Autosave": "自动保存",
+  "@group.save": "保存按钮",
+  "@label.saveaction": "保存按钮操作",
+  "@desc.saveaction": "选择“立即保存”是使用城市名称的下一个可用编号创建新存档，还是打开游戏原生保存界面。直接保存不会覆盖现有存档。",
+  "@enum.saveaction.direct": "立即保存",
+  "@enum.saveaction.dialog": "打开保存界面"
 }

@@ -68,5 +68,10 @@
   "ActiveSaveScheduler.UI.SettingsIncrease": "Aumentar valor",
   "ActiveSaveScheduler.UI.SettingsOn": "Ligado",
   "ActiveSaveScheduler.UI.SettingsOff": "Desligado",
-  "ActiveSaveScheduler.UI.Autosave": "Salvamento automático"
+  "ActiveSaveScheduler.UI.Autosave": "Salvamento automático",
+  "@group.save": "Botão Salvar",
+  "@label.saveaction": "Ação do botão Salvar",
+  "@desc.saveaction": "Escolha se Salvar imediatamente cria um novo arquivo usando a próxima numeração disponível do nome da cidade ou abre a tela nativa de salvamento. O salvamento direto nunca substitui um arquivo existente.",
+  "@enum.saveaction.direct": "Salvar imediatamente",
+  "@enum.saveaction.dialog": "Abrir tela de salvamento"
 }

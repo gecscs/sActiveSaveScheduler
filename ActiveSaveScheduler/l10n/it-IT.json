@@ -68,5 +68,10 @@
   "ActiveSaveScheduler.UI.SettingsIncrease": "Aumenta valore",
   "ActiveSaveScheduler.UI.SettingsOn": "Attivo",
   "ActiveSaveScheduler.UI.SettingsOff": "Disattivo",
-  "ActiveSaveScheduler.UI.Autosave": "Salvataggio automatico"
+  "ActiveSaveScheduler.UI.Autosave": "Salvataggio automatico",
+  "@group.save": "Pulsante Salva",
+  "@label.saveaction": "Azione del pulsante Salva",
+  "@desc.saveaction": "Scegli se Salva subito crea un nuovo salvataggio usando il successivo numero disponibile del nome della città oppure apre la schermata di salvataggio del gioco. Il salvataggio diretto non sovrascrive mai un salvataggio esistente.",
+  "@enum.saveaction.direct": "Salva subito",
+  "@enum.saveaction.dialog": "Apri finestra di salvataggio"
 }

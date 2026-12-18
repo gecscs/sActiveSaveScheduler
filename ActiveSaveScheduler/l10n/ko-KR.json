@@ -68,5 +68,10 @@
   "ActiveSaveScheduler.UI.SettingsIncrease": "값 늘리기",
   "ActiveSaveScheduler.UI.SettingsOn": "켜짐",
   "ActiveSaveScheduler.UI.SettingsOff": "꺼짐",
-  "ActiveSaveScheduler.UI.Autosave": "자동 저장"
+  "ActiveSaveScheduler.UI.Autosave": "자동 저장",
+  "@group.save": "저장 버튼",
+  "@label.saveaction": "저장 버튼 동작",
+  "@desc.saveaction": "즉시 저장 시 도시 이름에 사용할 수 있는 다음 번호를 붙여 새 저장 파일을 만들지, 게임의 저장 화면을 열지 선택합니다. 직접 저장은 기존 저장 파일을 덮어쓰지 않습니다.",
+  "@enum.saveaction.direct": "즉시 저장",
+  "@enum.saveaction.dialog": "저장 화면 열기"
 }

@@ -68,5 +68,10 @@
   "ActiveSaveScheduler.UI.SettingsIncrease": "Увеличить значение",
   "ActiveSaveScheduler.UI.SettingsOn": "Вкл.",
   "ActiveSaveScheduler.UI.SettingsOff": "Выкл.",
-  "ActiveSaveScheduler.UI.Autosave": "Автосохранение"
+  "ActiveSaveScheduler.UI.Autosave": "Автосохранение",
+  "@group.save": "Кнопка сохранения",
+  "@label.saveaction": "Действие кнопки сохранения",
+  "@desc.saveaction": "Выберите, будет ли команда «Сохранить сразу» создавать новое сохранение со следующим свободным номером названия города или открывать стандартное окно сохранения. Прямое сохранение не перезаписывает существующие файлы.",
+  "@enum.saveaction.direct": "Сохранить сразу",
+  "@enum.saveaction.dialog": "Открыть окно сохранения"
 }

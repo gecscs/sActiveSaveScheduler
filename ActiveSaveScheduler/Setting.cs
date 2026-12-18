@@ -9,8 +9,8 @@ namespace ActiveSaveScheduler
     //[FileLocation(nameof(ActiveSaveScheduler))]
     [FileLocation("ModsSettings/ActiveSaveScheduler/ActiveSaveScheduler")]
     [SettingsUITabOrder(kSection, kInfoTab)]
-    [SettingsUIGroupOrder(kGeneralGroup, kTimingGroup, kWarningGroup, kAutomationGroup, kVersionGroup, kInfoGroup)]
-    [SettingsUIShowGroupName(kGeneralGroup, kTimingGroup, kWarningGroup, kAutomationGroup, kVersionGroup, kInfoGroup)]
+    [SettingsUIGroupOrder(kGeneralGroup, kTimingGroup, kWarningGroup, kAutomationGroup, kSaveGroup, kVersionGroup, kInfoGroup)]
+    [SettingsUIShowGroupName(kGeneralGroup, kTimingGroup, kWarningGroup, kAutomationGroup, kSaveGroup, kVersionGroup, kInfoGroup)]
     public class Setting : ModSetting
     {
         public const string kSection = "Main";
@@ -22,6 +22,13 @@ namespace ActiveSaveScheduler
         public const string kTimingGroup = "Timing";
         public const string kWarningGroup = "Warnings";
         public const string kAutomationGroup = "Scheduler and automation";
+        public const string kSaveGroup = "Save button";
+
+        public enum SaveButtonAction
+        {
+            DirectSave = 0,
+            OpenSaveGameDialog = 1
+        }
 
         public const int UnsetPanelPosition = int.MinValue;
 
@@ -168,6 +175,10 @@ namespace ActiveSaveScheduler
         [SettingsUISection(kSection, kAutomationGroup)]
         public bool RestoreAlertsState { get; set; } = true;
 
+        [SettingsUISection(kSection, kSaveGroup)]
+        public SaveButtonAction SaveAction { get; set; } =
+            SaveButtonAction.OpenSaveGameDialog;
+
         public override void SetDefaults()
         {
             m_AlertIntervalMinutes = 10;
@@ -180,6 +191,7 @@ namespace ActiveSaveScheduler
             AlertsEnabled = true;
             VanillaAutoSaveWasEnabled = false;
             RestoreAlertsState = true;
+            SaveAction = SaveButtonAction.OpenSaveGameDialog;
 
             PanelPositionX = UnsetPanelPosition;
             PanelPositionY = UnsetPanelPosition;

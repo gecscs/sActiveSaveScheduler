@@ -68,5 +68,10 @@
   "ActiveSaveScheduler.UI.SettingsIncrease": "Wert erhöhen",
   "ActiveSaveScheduler.UI.SettingsOn": "Ein",
   "ActiveSaveScheduler.UI.SettingsOff": "Aus",
-  "ActiveSaveScheduler.UI.Autosave": "Autospeichern"
+  "ActiveSaveScheduler.UI.Autosave": "Autospeichern",
+  "@group.save": "Speichern-Schaltfläche",
+  "@label.saveaction": "Aktion der Speichern-Schaltfläche",
+  "@desc.saveaction": "Legt fest, ob „Sofort speichern“ einen neuen Spielstand mit der nächsten verfügbaren Nummer des Stadtnamens erstellt oder den nativen Speicherdialog öffnet. Vorhandene Spielstände werden nicht überschrieben.",
+  "@enum.saveaction.direct": "Sofort speichern",
+  "@enum.saveaction.dialog": "Speicherdialog öffnen"
 }

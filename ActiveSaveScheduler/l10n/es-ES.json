@@ -68,5 +68,10 @@
   "ActiveSaveScheduler.UI.SettingsIncrease": "Aumentar valor",
   "ActiveSaveScheduler.UI.SettingsOn": "Activado",
   "ActiveSaveScheduler.UI.SettingsOff": "Desactivado",
-  "ActiveSaveScheduler.UI.Autosave": "Guardado automático"
+  "ActiveSaveScheduler.UI.Autosave": "Guardado automático",
+  "@group.save": "Botón Guardar",
+  "@label.saveaction": "Acción del botón Guardar",
+  "@desc.saveaction": "Elige si Guardar ahora crea un nuevo guardado con el siguiente número disponible del nombre de la ciudad o abre la pantalla de guardado del juego. El guardado directo nunca sobrescribe uno existente.",
+  "@enum.saveaction.direct": "Guardar inmediatamente",
+  "@enum.saveaction.dialog": "Abrir diálogo de guardado"
 }

@@ -16,7 +16,8 @@ import {
     canSnooze$,
     autoSaveActive$,
     saveInProgress$,
-    editorMode$
+    editorMode$,
+    saveAction$
 } from "../../bindings";
 
 import { usePanelDrag } from "./usePanelDrag";
@@ -70,6 +71,7 @@ const SchedulerPanel = () => {
     const autoSaveActive = useValue(autoSaveActive$);
     const saveInProgress = useValue(saveInProgress$);
     const editorMode = useValue(editorMode$);
+    const saveAction = useValue(saveAction$);
 
     const {
         panelRef,
@@ -301,7 +303,12 @@ const SchedulerPanel = () => {
                                             <div className={styles.saveButton}>
                                                 <Button
                                                     onSelect={() =>
-                                                        trigger(CHANNEL, "OpenSaveGameDialog")
+                                                        trigger(
+                                                            CHANNEL,
+                                                            saveAction === 0
+                                                                ? "DirectSave"
+                                                                : "OpenSaveGameDialog"
+                                                        )
                                                     }
                                                 >
                                                     {translate(SAVE_KEY)}
