@@ -149,7 +149,6 @@ const SchedulerPanel = () => {
                                         <div
                                             className={`tinted-icon_iKo icon_PhD ${styles.iconGlyph}`}
                                             style={{
-                                                //maskImage: "url(Media/Game/Icons/NewUI/Maintenance.svg)"
                                                 maskImage: "url(Media/Glyphs/Gear.svg)"
                                             }}
                                         />
@@ -276,13 +275,17 @@ const SchedulerPanel = () => {
                                     onMouseDown={stopHeaderDrag}
                                 >
                                     {alertsActive && canSnooze && (
-                                        <Button
-                                            onSelect={() =>
-                                                trigger(CHANNEL, "SnoozeAlert")
-                                            }
-                                        >
-                                            {translate(SNOOZE_KEY)}
-                                        </Button>
+                                        <div className={styles.actionSlot}>
+                                            <Button
+                                                onSelect={() =>
+                                                    trigger(CHANNEL, "SnoozeAlert")
+                                                }
+                                            >
+                                                <span className={styles.actionLabel}>
+                                                    {translate(SNOOZE_KEY)}
+                                                </span>
+                                            </Button>
+                                        </div>
                                     )}
 
                                     {!editorMode && (
@@ -292,7 +295,9 @@ const SchedulerPanel = () => {
                                                     onSelect={() => trigger(CHANNEL, "SaveNow")}
                                                 >
                                                     <span className={styles.saveButtonContent}>
-                                                        <span>{translate(AUTOSAVE_KEY)}</span>
+                                                        <span className={styles.actionLabel}>
+                                                            {translate(AUTOSAVE_KEY)}
+                                                        </span>
 
                                                         {autoSaveButtonInProgress && (
                                                             <span
@@ -316,7 +321,9 @@ const SchedulerPanel = () => {
                                                     }
                                                 >
                                                     <span className={styles.saveButtonContent}>
-                                                        <span>{translate(SAVE_KEY)}</span>
+                                                        <span className={styles.actionLabel}>
+                                                            {translate(SAVE_KEY)}
+                                                        </span>
 
                                                         {saveButtonInProgress && (
                                                             <span

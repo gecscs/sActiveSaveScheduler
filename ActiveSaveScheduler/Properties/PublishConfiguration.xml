@@ -2,16 +2,145 @@
 	<!--Id must be set in order to update existed mod. it is not required for publishing mod for the first time-->
 	<ModId Value="" />
 	<!--Name of the mod to display to players-->
-	<DisplayName Value="ActiveSaveScheduler" />
+	<DisplayName Value="Active Save Scheduler" />
 	<!--Short description of the mod-->
 	<ShortDescription Value="Active Save Scheduler - Configurable set of alarms on the UI to remind the user to save the game" />
 	<!--Long description of the mod. Single line or multi line. Supports minimal markdown subset-->
 	<!--LongDescription Value="Active Save Scheduler - Configurable set of alarms on the UI to remind the user to save the game, disabling the auto-save system and instead allowing to user to save from the game's UI." /-->
 	<LongDescription>
-Active Save Scheduler - Configurable set of alarms on the UI to remind the user to save the game, disabling the auto-save system and instead allowing to user to save from the game's UI.
+		# Active Save Scheduler
+
+		**Never lose progress again.** Active Save Scheduler tracks your save cycle and reminds you when it is time to save, with escalating warnings, snoozing and optional automatic saving. It lives in a compact, draggable in-game panel.
+
+		It also works in the **Editor** as a reminder-only tool.
+
+		---
+
+		## Features
+
+		- **Configurable reminders:** choose how many minutes pass between alerts.
+		- **Three warning levels:** reminders escalate as the save cycle advances.
+		- **Snooze:** dismiss a reminder temporarily without resetting or extending the save cycle.
+		- **Optional automatic save:** start a save when the configured limit is reached.
+		- **Manual saving from the panel:** save immediately, or open the game's native Save Game screen.
+		- **Non-overwriting saves:** immediate saves use the next free city-name iteration (for example *My City*, *My City 2*, *My City 3*).
+		- **Live timers:** see the elapsed cycle, the time until the limit and the time until the next reminder.
+		- **Draggable panel:** place it anywhere. Its position is remembered between sessions.
+		- **Alarm sounds:** pick separate sounds for interval alerts and snooze expiry, or turn either one off.
+		- **Keyboard shortcuts:** fully rebindable.
+		- **Editor support:** keep receiving reminders while working on maps and assets.
+
+		---
+
+		## How it works
+
+		When alerts are active, a new timing cycle starts. The first reminder appears after the configured **alert interval**. Each later interval raises the warning level and issues another reminder.
+
+		- A successful save starts a fresh cycle.
+		- A failed or cancelled save does **not** reset the schedule.
+		- **Snooze** only silences the current reminder. It does not pause or extend the cycle, and it does not postpone an automatic save that is due.
+		- Changing any scheduling setting starts a fresh cycle so the new values apply cleanly.
+
+		**Example with the default settings:**
+
+		- 10 minutes: first reminder
+		- 30 minutes: warning level 2
+		- 50 minutes: warning level 3
+		- 60 minutes: limit reached, and an automatic save starts if enabled
+
+		---
+
+		## Game and Editor modes
+
+		**Game mode**
+
+		- Reminders, warning levels, snooze and live timers
+		- Manual save controls
+		- Optional automatic save at the limit
+		- Coordination with vanilla autosave
+
+		**Editor mode (reminder-only)**
+
+		- Reminders, warning levels, snooze and live timers
+		- Reminders keep coming after the configured limit
+		- No save controls and no automatic saving. The mod does not attempt to save maps or assets from the Editor.
+
+		---
+
+		## Vanilla autosave
+
+		In Game mode, activating the scheduler temporarily turns off vanilla autosave so the two systems never run at the same time. When you deactivate alerts, the mod restores the vanilla autosave state it recorded when it took control.
+
+		If you change the vanilla autosave setting yourself while the scheduler is active, the mod hands control back and leaves vanilla autosave enabled.
+
+		---
+
+		## Configuration
+
+		**In the panel**
+
+		- **Alerts On / Off:** activate or deactivate the scheduler.
+		- **Alert interval:** minutes between reminders.
+		- **Snooze duration:** minutes a reminder stays dismissed.
+		- **Allowed intervals:** the number of intervals before the limit is reached.
+		- **Automatic save at limit:** save automatically when the limit is reached (Game mode only).
+		- **Press and hold** the plus or minus buttons to repeat changes. The repeat rate speeds up after 3 seconds and again after 6 seconds.
+
+		**In Mod Options**
+
+		- **Main:** warning escalation thresholds, save button action and other settings.
+		- **Keybindings:** reassign all five actions.
+		- **Sounds:** separate interval and snooze sounds, with preview and stop controls. Each can be set to None. Playback is limited to 20 seconds, and a new alarm interrupts the previous one.
+		- **Reset to default** is available per tab (Main, Keybindings, Sounds) without affecting the others.
+
+		**Save button action**
+
+		- **Save immediately:** creates a new save without overwriting an existing one.
+		- **Open Save Game dialog:** opens the game's native save screen.
+
+		---
+
+		## Default settings
+
+		- Alerts: Active
+		- Alert interval: 10 minutes
+		- Snooze duration: 5 minutes
+		- Allowed intervals: 6
+		- Warning level 2: interval 3
+		- Warning level 3: interval 5
+		- Automatic save at limit: Enabled
+		- Save button action: Open Save Game dialog
+		- Interval sound: Digital Pulse
+		- Snooze sound: Double Chime
+		- Included sounds: Digital Pulse, Double Chime, Retro Alarm, Urgent Beep
+
+		**Default keybindings**
+
+		- Open / close panel: Ctrl + Shift + Z
+		- Save: Ctrl + Shift + S
+		- Auto-Save: Ctrl + Alt + S
+		- Snooze: Ctrl + Shift + X
+		- Activate / deactivate alerts: Ctrl + Shift + A
+
+		---
+
+		## Credits
+
+		- **Author, code, research and testing:** 0belix
+		- **Honu (River-mochi):** supported the idea, suggested the Editor implementation, and provided testing and feedback. Some of the Civil Engineer mod's code helped in understanding the underlying systems.
+		- **Nullpinter:** pointed the project in the right direction and shared initial snippets on the game's autosave system.
+		- **ElGendo87** and **MayorCheeks:** testing and feedback.
+
+		---
+
+		## AI disclosure
+
+		ChatGPT was used to help explore the game's modding API and to generate some of the code and UI. The author directed, edited, reviewed and tested all code and content.
+
+		The mod uses the game's own saving system. It does not modify or interfere with existing save files or with the saves it creates. It has been tested in large playsets, but as with any mod, compatibility with every other mod cannot be guaranteed. Please report issues through the mod's support channels.
 	</LongDescription>
 	<!--Thumbnail-->
-	<Thumbnail Value="Properties/Thumbnail.png" />
+	<Thumbnail Value="Properties/Images/ActiveSaveScheduler_Thumbnail.png" />
 	<!--Screenshot, can be set multiple times-->
 	<Screenshot Value="" />
 	<!--Tag, can be set multiple times-->
@@ -19,10 +148,10 @@ Active Save Scheduler - Configurable set of alarms on the UI to remind the user 
 	<!--Link to the forum post where the mod can be discussed-->
 	<ForumLink Value="" />
 	<!--Version of the mod-->
-	<ModVersion Value="0.9.1
+	<ModVersion Value="0.9.2
 				" />
 	<!--Recommended version of the base game to use the mod-->
-	<GameVersion Value="1.0.*" />
+	<GameVersion Value="1.7.*" />
 	<!--Dependency for the mod, can be set multiple times-->
 	<Dependency Id="" />
 	<!--Required DLC, can be set multiple times. Supported values are "Landmark Buildings", "San Fransisco Set", "Beach Properties", "Urban Promenades", "Modern Architecture"-->
@@ -32,5 +161,11 @@ Active Save Scheduler - Configurable set of alarms on the UI to remind the user 
 	<!--<ChangeLog>
 	</ChangeLog>-->
 	<!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "twitter", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme", "bluesky"-->
-	<ExternalLink Type="" Url="" />
+	<ExternalLink Type="youtube" Url="https://www.youtube.com/@Obelix-Red" />
+	<!--<ExternalLink Type="discord" Url="https://discord.com/channels/1024242828114673724/1543648594547187882" />-->
+	<ExternalLink Type="github" Url="https://github.com/gecscs/sActiveSaveScheduler" />
+	<!--<ExternalLink Type="crowdin" Url="https://crowdin.com/project/layered-selection-display" />-->
+	<!--<ForumLink Value="https://forum.paradoxplaza.com/forum/threads/beta-lsd-layered-selection-display.1939905/" />-->
+	<!-- Supported values Public, Private, Unlisted -->
+	<AccessLevel Value="Private" />
 </Publish>

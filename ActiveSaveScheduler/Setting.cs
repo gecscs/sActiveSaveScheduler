@@ -1,20 +1,25 @@
 ﻿
+using System;
 using Colossal.IO.AssetDatabase;
 using Game.Modding;
 using Game.Settings;
 using Game.SceneFlow;
+using Game.Input;
+using ActiveSaveScheduler.Systems;
 
 namespace ActiveSaveScheduler
 {
     //[FileLocation(nameof(ActiveSaveScheduler))]
     [FileLocation("ModsSettings/ActiveSaveScheduler/ActiveSaveScheduler")]
-    [SettingsUITabOrder(kSection, kInfoTab)]
-    [SettingsUIGroupOrder(kGeneralGroup, kTimingGroup, kWarningGroup, kAutomationGroup, kSaveGroup, kVersionGroup, kInfoGroup)]
-    [SettingsUIShowGroupName(kGeneralGroup, kTimingGroup, kWarningGroup, kAutomationGroup, kSaveGroup, kVersionGroup, kInfoGroup)]
+    [SettingsUITabOrder(kSection, kKeybindingsTab, kSoundsTab, kInfoTab)]
+    [SettingsUIGroupOrder(kGeneralGroup, kTimingGroup, kWarningGroup, kAutomationGroup, kSaveGroup, kKeybindingsGroup, kSoundsGroup, kVersionGroup, kInfoGroup)]
+    [SettingsUIShowGroupName(kGeneralGroup, kTimingGroup, kWarningGroup, kAutomationGroup, kSaveGroup, kKeybindingsGroup, kSoundsGroup, kVersionGroup, kInfoGroup)]
     public class Setting : ModSetting
     {
         public const string kSection = "Main";
         public const string kInfoTab = "Info";
+        public const string kKeybindingsTab = "Keybindings";
+        public const string kSoundsTab = "Sounds";
         public const string kInfoGroup = "About Active Save Scheduler";
         public const string kVersionGroup = "About";
 
@@ -23,6 +28,23 @@ namespace ActiveSaveScheduler
         public const string kWarningGroup = "Warnings";
         public const string kAutomationGroup = "Scheduler and automation";
         public const string kSaveGroup = "Save button";
+        public const string kKeybindingsGroup = "Keybindings";
+        public const string kSoundsGroup = "Alarm sounds";
+
+        public const string TogglePanelAction = "TogglePanel";
+        public const string SaveKeybindingAction = "Save";
+        public const string AutoSaveKeybindingAction = "AutoSave";
+        public const string SnoozeKeybindingAction = "Snooze";
+        public const string ToggleAlertsAction = "ToggleAlerts";
+
+        public enum AlarmSound
+        {
+            None = 0,
+            DigitalPulse = 1,
+            DoubleChime = 2,
+            RetroAlarm = 3,
+            UrgentBeep = 4
+        }
 
         public enum SaveButtonAction
         {
@@ -179,6 +201,139 @@ namespace ActiveSaveScheduler
         public SaveButtonAction SaveAction { get; set; } =
             SaveButtonAction.OpenSaveGameDialog;
 
+        [SettingsUIKeyboardBinding(BindingKeyboard.Z, TogglePanelAction, ctrl: true, shift: true)]
+        [SettingsUISection(kKeybindingsTab, kKeybindingsGroup)]
+        public ProxyBinding TogglePanelBinding { get; set; }
+
+        [SettingsUIKeyboardBinding(BindingKeyboard.S, SaveKeybindingAction, ctrl: true, shift: true)]
+        [SettingsUISection(kKeybindingsTab, kKeybindingsGroup)]
+        public ProxyBinding SaveBinding { get; set; }
+
+        [SettingsUIKeyboardBinding(BindingKeyboard.S, AutoSaveKeybindingAction, ctrl: true, alt: true)]
+        [SettingsUISection(kKeybindingsTab, kKeybindingsGroup)]
+        public ProxyBinding AutoSaveBinding { get; set; }
+
+        [SettingsUIKeyboardBinding(BindingKeyboard.X, SnoozeKeybindingAction, ctrl: true, shift: true)]
+        [SettingsUISection(kKeybindingsTab, kKeybindingsGroup)]
+        public ProxyBinding SnoozeBinding { get; set; }
+
+        [SettingsUIKeyboardBinding(BindingKeyboard.A, ToggleAlertsAction, ctrl: true, shift: true)]
+        [SettingsUISection(kKeybindingsTab, kKeybindingsGroup)]
+        public ProxyBinding ToggleAlertsBinding { get; set; }
+
+        [SettingsUIButton]
+        [SettingsUISection(kSection, kGeneralGroup)]
+        public bool ResetMainTab
+        {
+            set
+            {
+                if (!value) return;
+                AlertsEnabled = true;
+                AlertIntervalMinutes = 10;
+                SnoozeDurationMinutes = 5;
+                AllowedIntervals = 6;
+                WarningLevel2Interval = 3;
+                WarningLevel3Interval = 5;
+                AutoSaveAtLimit = true;
+                RestoreAlertsState = true;
+                SaveAction = SaveButtonAction.OpenSaveGameDialog;
+                ApplyAndSave();
+            }
+        }
+
+        [SettingsUIButton]
+        [SettingsUISection(kKeybindingsTab, kKeybindingsGroup)]
+        public bool ResetKeybindingsTab
+        {
+            set
+            {
+                if (!value) return;
+                ResetKeyBindings();
+                ApplyAndSave();
+            }
+        }
+
+        [SettingsUIButton]
+        [SettingsUISection(kSoundsTab, kSoundsGroup)]
+        public bool ResetSoundsTab
+        {
+            set
+            {
+                if (!value) return;
+                IntervalAlarmSound = AlarmSound.DigitalPulse;
+                SnoozeAlarmSound = AlarmSound.DoubleChime;
+                ApplyAndSave();
+            }
+        }
+
+        [SettingsUISection(kSoundsTab, kSoundsGroup)]
+        public AlarmSound IntervalAlarmSound { get; set; } = AlarmSound.DigitalPulse;
+
+        [SettingsUIButton]
+        [SettingsUIHideByCondition(typeof(Setting), nameof(HideIntervalSoundPreview))]
+        [SettingsUISection(kSoundsTab, kSoundsGroup)]
+        public bool PreviewIntervalAlarm
+        {
+            set
+            {
+                if (value)
+                    SchedulerUISystem.RequestSoundPreview(IntervalAlarmSound);
+            }
+        }
+
+        [SettingsUIButton]
+        [SettingsUIHideByCondition(typeof(Setting), nameof(HideIntervalSoundStop))]
+        [SettingsUISection(kSoundsTab, kSoundsGroup)]
+        public bool StopIntervalAlarmPreview
+        {
+            set
+            {
+                if (value)
+                    SchedulerUISystem.StopSoundPreviewRequest(IntervalAlarmSound);
+            }
+        }
+
+        [SettingsUISection(kSoundsTab, kSoundsGroup)]
+        public AlarmSound SnoozeAlarmSound { get; set; } = AlarmSound.DoubleChime;
+
+        [SettingsUIButton]
+        [SettingsUIHideByCondition(typeof(Setting), nameof(HideSnoozeSoundPreview))]
+        [SettingsUISection(kSoundsTab, kSoundsGroup)]
+        public bool PreviewSnoozeAlarm
+        {
+            set
+            {
+                if (value)
+                    SchedulerUISystem.RequestSoundPreview(SnoozeAlarmSound);
+            }
+        }
+
+        [SettingsUIButton]
+        [SettingsUIHideByCondition(typeof(Setting), nameof(HideSnoozeSoundStop))]
+        [SettingsUISection(kSoundsTab, kSoundsGroup)]
+        public bool StopSnoozeAlarmPreview
+        {
+            set
+            {
+                if (value)
+                    SchedulerUISystem.StopSoundPreviewRequest(SnoozeAlarmSound);
+            }
+        }
+
+        private bool HideIntervalSoundPreview() =>
+            IntervalAlarmSound == AlarmSound.None ||
+            SchedulerUISystem.IsAlarmPreviewPlaying(IntervalAlarmSound);
+
+        private bool HideIntervalSoundStop() =>
+            !SchedulerUISystem.IsAlarmPreviewPlaying(IntervalAlarmSound);
+
+        private bool HideSnoozeSoundPreview() =>
+            SnoozeAlarmSound == AlarmSound.None ||
+            SchedulerUISystem.IsAlarmPreviewPlaying(SnoozeAlarmSound);
+
+        private bool HideSnoozeSoundStop() =>
+            !SchedulerUISystem.IsAlarmPreviewPlaying(SnoozeAlarmSound);
+
         public override void SetDefaults()
         {
             m_AlertIntervalMinutes = 10;
@@ -192,6 +347,8 @@ namespace ActiveSaveScheduler
             VanillaAutoSaveWasEnabled = false;
             RestoreAlertsState = true;
             SaveAction = SaveButtonAction.OpenSaveGameDialog;
+            IntervalAlarmSound = AlarmSound.DigitalPulse;
+            SnoozeAlarmSound = AlarmSound.DoubleChime;
 
             PanelPositionX = UnsetPanelPosition;
             PanelPositionY = UnsetPanelPosition;
@@ -231,7 +388,19 @@ namespace ActiveSaveScheduler
                 m_WarningLevel2Interval + 1,
                 m_AllowedIntervals);
 
-            return oldAlert != m_AlertIntervalMinutes ||
+            bool invalidSound = false;
+            if (!Enum.IsDefined(typeof(AlarmSound), IntervalAlarmSound))
+            {
+                IntervalAlarmSound = AlarmSound.DigitalPulse;
+                invalidSound = true;
+            }
+            if (!Enum.IsDefined(typeof(AlarmSound), SnoozeAlarmSound))
+            {
+                SnoozeAlarmSound = AlarmSound.DoubleChime;
+                invalidSound = true;
+            }
+
+            return invalidSound || oldAlert != m_AlertIntervalMinutes ||
                    oldSnooze != m_SnoozeDurationMinutes ||
                    oldAllowed != m_AllowedIntervals ||
                    oldWarning2 != m_WarningLevel2Interval ||

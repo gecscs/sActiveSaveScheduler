@@ -6,7 +6,7 @@ declare module "cs2/api" {
 }
 declare module "cs2/ui" {
     import type { FC, ButtonHTMLAttributes, ReactNode, PropsWithChildren, ReactPortal } from "react";
-  export const Button: FC<{ variant?: string; src?: string; onSelect?: () => void; children?: ReactNode }>;
+  export const Button: FC<ButtonHTMLAttributes<HTMLButtonElement> & { variant?: string; src?: string; onSelect?: () => void; children?: ReactNode }>;
   export const Tooltip: FC<{ tooltip: string; children?: ReactNode }>;
     export interface IPortal {
         ({ children }: PropsWithChildren): ReactPortal;

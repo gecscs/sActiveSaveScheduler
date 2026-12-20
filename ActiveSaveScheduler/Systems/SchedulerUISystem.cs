@@ -1,4 +1,4 @@
-﻿
+
 using ActiveSaveScheduler.Scheduling;
 using Colossal.UI.Binding;
 using Colossal.IO.AssetDatabase;
@@ -10,6 +10,9 @@ using Game.UI.Editor;
 using Game.UI.InGame;
 using Game.UI.Menu;
 using Game.Assets;
+using Game.Input;
+using Game.Effects;
+using UnityEngine;
 using System.Reflection;
 using System;
 using Unity.Entities;
@@ -38,6 +41,15 @@ namespace ActiveSaveScheduler.Systems
         private ValueBinding<int> m_AllowedIntervalsBinding;
         private ValueBinding<bool> m_AutoSaveAtLimitBinding;
         private ValueBinding<int> m_SaveActionBinding;
+
+        private ProxyAction m_TogglePanelAction;
+        private ProxyAction m_SaveKeyAction;
+        private ProxyAction m_AutoSaveKeyAction;
+        private ProxyAction m_SnoozeKeyAction;
+        private ProxyAction m_ToggleAlertsKeyAction;
+        private bool m_KeybindActionsRegistered;
+        private bool m_KeybindWarningLogged;
+
 
         private ValueBinding<int> m_ElapsedSecondsBinding;
         private ValueBinding<int> m_TimeUntilDeadlineSecondsBinding;
@@ -105,6 +117,8 @@ namespace ActiveSaveScheduler.Systems
                 "SaveAction",
                 (int)setting.SaveAction);
 
+            RegisterKeybindActions(setting);
+
             m_ElapsedSecondsBinding = AddValueBinding("ElapsedSeconds", -1);
             m_TimeUntilDeadlineSecondsBinding = AddValueBinding("TimeUntilDeadlineSeconds", -1);
             m_TimeUntilNextAlertSecondsBinding = AddValueBinding("TimeUntilNextAlertSeconds", -1);
@@ -141,6 +155,7 @@ namespace ActiveSaveScheduler.Systems
         protected override void OnDestroy()
         {
             GameManager.instance.onGameSaveLoad -= OnGameSaveLoad;
+            StopAlarmSound();
             base.OnDestroy();
         }
 
@@ -148,6 +163,13 @@ namespace ActiveSaveScheduler.Systems
         {
             base.OnUpdate();
             UpdateSaveDialogNavigation();
+            RegisterPendingAlarmClips();
+            Mod.RegisterKeybindingsIfReady();
+
+            if (!m_KeybindActionsRegistered && Mod.Settings != null)
+                RegisterKeybindActions(Mod.Settings);
+
+            ProcessKeybindActions();
 
             UpdateBinding(
                 m_EditorModeBinding,
@@ -157,6 +179,9 @@ namespace ActiveSaveScheduler.Systems
 
             if (setting != null)
             {
+                if (!setting.AlertsEnabled)
+                    StopAlarmSound();
+
                 UpdateBinding(
                     m_AutoSaveActiveBinding,
                     SharedSettings.instance.general.autoSave);
@@ -191,6 +216,9 @@ namespace ActiveSaveScheduler.Systems
                 return;
             }
 
+            if (scheduler.SaveInProgress)
+                StopAlarmSound();
+
             UpdateBinding(
                 m_SaveInProgressBinding,
                 scheduler.SaveInProgress || m_NativeSaveInProgress);
@@ -222,10 +250,94 @@ namespace ActiveSaveScheduler.Systems
             UpdateBinding(m_AlertVisibleBinding, snapshot.AlertVisible);
             UpdateBinding(m_IsSnoozedBinding, snapshot.IsSnoozed);
             UpdateBinding(m_CanSnoozeBinding, snapshot.CanSnooze);
+
+            ProcessAlarmTransitions(snapshot, setting);
+        }
+
+        private void RegisterKeybindActions(Setting setting)
+        {
+            if (setting == null || InputManager.instance == null)
+                return;
+
+            // Match Civil Engineer's native ModSetting pattern: retrieve actions
+            // through ModSetting.GetAction(actionName), then explicitly enable them.
+            ProxyAction togglePanel = EnsureKeybindAction(
+                setting.GetAction(Setting.TogglePanelAction), Setting.TogglePanelAction);
+            ProxyAction save = EnsureKeybindAction(
+                setting.GetAction(Setting.SaveKeybindingAction), Setting.SaveKeybindingAction);
+            ProxyAction autoSave = EnsureKeybindAction(
+                setting.GetAction(Setting.AutoSaveKeybindingAction), Setting.AutoSaveKeybindingAction);
+            ProxyAction snooze = EnsureKeybindAction(
+                setting.GetAction(Setting.SnoozeKeybindingAction), Setting.SnoozeKeybindingAction);
+            ProxyAction toggleAlerts = EnsureKeybindAction(
+                setting.GetAction(Setting.ToggleAlertsAction), Setting.ToggleAlertsAction);
+
+            if (togglePanel == null || save == null || autoSave == null ||
+                snooze == null || toggleAlerts == null)
+            {
+                if (!m_KeybindWarningLogged)
+                {
+                    Mod.log.Warn("Active Save Scheduler keybinding actions are not available yet; registration will be retried.");
+                    m_KeybindWarningLogged = true;
+                }
+                return;
+            }
+
+            m_TogglePanelAction = togglePanel;
+            m_SaveKeyAction = save;
+            m_AutoSaveKeyAction = autoSave;
+            m_SnoozeKeyAction = snooze;
+            m_ToggleAlertsKeyAction = toggleAlerts;
+            m_KeybindActionsRegistered = true;
+            Mod.log.Info("Active Save Scheduler keybinding actions are enabled.");
+        }
+
+        private ProxyAction EnsureKeybindAction(ProxyAction action, string actionName)
+        {
+            if (action == null)
+                return null;
+
+            if (!action.shouldBeEnabled)
+                action.shouldBeEnabled = true;
+
+            return action;
+        }
+
+        private void ProcessKeybindActions()
+        {
+            if (!m_KeybindActionsRegistered || GameManager.instance == null ||
+                !GameManager.instance.gameMode.IsGameOrEditor() ||
+                GameManager.instance.isGameLoading)
+            {
+                return;
+            }
+
+            if (m_TogglePanelAction?.WasReleasedThisFrame() == true)
+                TogglePanel();
+            if (m_SaveKeyAction?.WasReleasedThisFrame() == true)
+                InvokeSaveButtonAction();
+            if (m_AutoSaveKeyAction?.WasReleasedThisFrame() == true)
+                SaveNow();
+            if (m_SnoozeKeyAction?.WasReleasedThisFrame() == true)
+                SnoozeAlert();
+            if (m_ToggleAlertsKeyAction?.WasReleasedThisFrame() == true && Mod.Settings != null)
+                SetAlertsEnabled(!Mod.Settings.AlertsEnabled);
+        }
+
+        private void InvokeSaveButtonAction()
+        {
+            if (Mod.Settings == null || GameManager.instance.gameMode != GameMode.Game)
+                return;
+
+            if (Mod.Settings.SaveAction == Setting.SaveButtonAction.DirectSave)
+                DirectSave();
+            else
+                OpenSaveGameDialog();
         }
 
         private void PublishEmptySnapshot()
         {
+            m_PreviousSoundSnapshot = null;
             UpdateBinding(m_ElapsedSecondsBinding, -1);
             UpdateBinding(m_TimeUntilDeadlineSecondsBinding, -1);
             UpdateBinding(m_TimeUntilNextAlertSecondsBinding, -1);
@@ -297,6 +409,7 @@ namespace ActiveSaveScheduler.Systems
             if (GameManager.instance.gameMode != GameMode.Game)
                 return;
 
+            StopAlarmSound();
             SchedulerSystem scheduler = GetSchedulerSystem();
             scheduler?.SaveNow();
         }
@@ -317,6 +430,8 @@ namespace ActiveSaveScheduler.Systems
             SchedulerSystem scheduler = GetSchedulerSystem();
             if (scheduler != null && scheduler.SaveInProgress)
                 return;
+
+            StopAlarmSound();
 
             try
             {
@@ -432,6 +547,7 @@ namespace ActiveSaveScheduler.Systems
             if (GameManager.instance.gameMode != GameMode.Game)
                 return;
 
+            StopAlarmSound();
             GameScreenUISystem gameScreenSystem =
                 World.GetExistingSystemManaged<GameScreenUISystem>();
 
@@ -523,6 +639,9 @@ namespace ActiveSaveScheduler.Systems
             m_NativeSaveInProgress = start;
 
             if (start)
+                StopAlarmSound();
+
+            if (start)
             {
                 if (m_DirectSaveRequested || m_SaveDialogOpen)
                 {
@@ -591,6 +710,7 @@ namespace ActiveSaveScheduler.Systems
 
         private void SnoozeAlert()
         {
+            StopAlarmSound();
             SchedulerSystem scheduler = GetSchedulerSystem();
             scheduler?.SnoozeAlert();
         }
@@ -613,6 +733,9 @@ namespace ActiveSaveScheduler.Systems
 
         private void SetAlertsEnabled(bool enabled)
         {
+            if (!enabled)
+                StopAlarmSound();
+
             SchedulerSystem scheduler = GetSchedulerSystem();
             scheduler?.SetAlertsEnabled(enabled);
         }

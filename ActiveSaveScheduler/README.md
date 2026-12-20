@@ -27,6 +27,9 @@ The mod also supports the game's **Editor** with a reminder-only mode.
 - **Non-overwriting Direct Save** — create a new save using the first available city-name iteration (for example, `My City`, `My City 2`, `My City 3`).
 - **Live timers** — view the elapsed cycle, time until the configured limit, and time until the next reminder.
 - **Draggable panel** — position the panel where it suits your interface; its position is remembered between sessions.
+- **Configurable alarm sounds** — choose independently from Digital Pulse, Double Chime, Retro Alarm, or Urgent Beep for interval alerts and snooze expiry, preview and stop them from Mod Options, or disable either sound. Playback is limited to 20 seconds; a new alarm interrupts the previous one.
+- **Keyboard shortcuts** — configure shortcuts for opening/closing the panel, saving, immediate auto-saving, snoozing, and toggling alerts.
+- **Per-tab defaults** — restore the defaults for the Main, Keybindings, or Sounds tab without resetting the other tabs.
 - **Editor support** — keep receiving reminders while working in the map or asset editor.
 
 ## How it works
@@ -68,10 +71,11 @@ The in-game panel provides quick access to the main controls:
 - **Alert interval** — set the number of minutes between reminder intervals.
 - **Snooze duration** — set how long a reminder is dismissed.
 - **Allowed intervals** — set the interval limit used by the scheduler.
+- **Press-and-hold steppers** — hold the plus or minus control to repeat changes; the repeat rate increases after three seconds and increases again after six seconds.
 - **Automatic save at limit** — choose whether the mod starts a save when the limit is reached (Game mode only).
 - **Save button action** — choose between **Save immediately**, which creates a new save using the next available city-name iteration without overwriting an existing save, and **Open Save Game dialog**, which opens the game's native save screen.
 
-The game's Mod Options page also exposes the warning escalation thresholds and other mod settings.
+The game's Mod Options page also exposes the warning escalation thresholds and other mod settings. The **Keybindings** tab lets you reassign all five actions. The **Sounds** tab contains separate interval and snooze sound selectors, preview/stop controls, and a None option for each sound. Use **Reset to default** on the Main, Keybindings, or Sounds tab to restore only that tab; the Info tab has no reset action.
 
 Changing a scheduling parameter starts a fresh timing cycle so the new configuration is applied consistently.
 
@@ -87,6 +91,14 @@ Changing a scheduling parameter starts a fresh timing cycle so the new configura
 | Warning level 3 | Interval 5 |
 | Automatic save at limit | Enabled |
 | Save button action | Open Save Game dialog |
+| Interval alarm sound | Digital Pulse |
+| Snooze alarm sound | Double Chime |
+| Included alarm sounds | Digital Pulse, Double Chime, Retro Alarm, Urgent Beep |
+| Open / close panel | Ctrl + Shift + Z |
+| Save | Ctrl + Shift + S |
+| Auto-Save | Ctrl + Alt + S |
+| Snooze | Ctrl + Shift + X |
+| Activate / deactivate alerts | Ctrl + Shift + A |
 
 With the defaults, the first reminder is issued after 10 minutes, warning level 2 begins at 30 minutes, warning level 3 begins at 50 minutes, and the automatic-save limit is reached at 60 minutes if automatic saving is enabled.
 

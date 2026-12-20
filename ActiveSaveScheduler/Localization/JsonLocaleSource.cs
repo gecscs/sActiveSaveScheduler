@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Colossal;
 using ActiveSaveScheduler.Systems;
 
@@ -23,6 +23,8 @@ namespace ActiveSaveScheduler.Localization
                 { "@tool", $"Editor.TOOL[{SchedulerEditorTool.ToolId}]" },
                 { "@tab.general", setting.GetOptionTabLocaleID(Setting.kSection) },
                 { "@tab.info", setting.GetOptionTabLocaleID(Setting.kInfoTab) },
+                { "@tab.keybindings", setting.GetOptionTabLocaleID(Setting.kKeybindingsTab) },
+                { "@tab.sounds", setting.GetOptionTabLocaleID(Setting.kSoundsTab) },
                 { "@group.info", setting.GetOptionGroupLocaleID(Setting.kInfoGroup) },
                 { "@group.version", setting.GetOptionGroupLocaleID(Setting.kVersionGroup) },
                 { "@group.general", setting.GetOptionGroupLocaleID(Setting.kGeneralGroup) },
@@ -30,6 +32,8 @@ namespace ActiveSaveScheduler.Localization
                 { "@group.warning", setting.GetOptionGroupLocaleID(Setting.kWarningGroup) },
                 { "@group.automation", setting.GetOptionGroupLocaleID(Setting.kAutomationGroup) },
                 { "@group.save", setting.GetOptionGroupLocaleID(Setting.kSaveGroup) },
+                { "@group.keybindings", setting.GetOptionGroupLocaleID(Setting.kKeybindingsGroup) },
+                { "@group.sounds", setting.GetOptionGroupLocaleID(Setting.kSoundsGroup) },
 
                 { "@label.version", setting.GetOptionLabelLocaleID(nameof(Setting.ModVersion)) },
                 { "@desc.version", setting.GetOptionDescLocaleID(nameof(Setting.ModVersion)) },
@@ -60,6 +64,40 @@ namespace ActiveSaveScheduler.Localization
                 { "@desc.saveaction", setting.GetOptionDescLocaleID(nameof(Setting.SaveAction)) },
                 { "@enum.saveaction.direct", setting.GetEnumValueLocaleID(Setting.SaveButtonAction.DirectSave) },
                 { "@enum.saveaction.dialog", setting.GetEnumValueLocaleID(Setting.SaveButtonAction.OpenSaveGameDialog) },
+
+                { "@label.togglepanelbinding", setting.GetOptionLabelLocaleID(nameof(Setting.TogglePanelBinding)) },
+                { "@desc.togglepanelbinding", setting.GetOptionDescLocaleID(nameof(Setting.TogglePanelBinding)) },
+                { "@label.savebinding", setting.GetOptionLabelLocaleID(nameof(Setting.SaveBinding)) },
+                { "@desc.savebinding", setting.GetOptionDescLocaleID(nameof(Setting.SaveBinding)) },
+                { "@label.autosavebinding", setting.GetOptionLabelLocaleID(nameof(Setting.AutoSaveBinding)) },
+                { "@desc.autosavebinding", setting.GetOptionDescLocaleID(nameof(Setting.AutoSaveBinding)) },
+                { "@label.snoozebinding", setting.GetOptionLabelLocaleID(nameof(Setting.SnoozeBinding)) },
+                { "@desc.snoozebinding", setting.GetOptionDescLocaleID(nameof(Setting.SnoozeBinding)) },
+                { "@label.togglealertsbinding", setting.GetOptionLabelLocaleID(nameof(Setting.ToggleAlertsBinding)) },
+                { "@desc.togglealertsbinding", setting.GetOptionDescLocaleID(nameof(Setting.ToggleAlertsBinding)) },
+                { "@label.intervalalarmsound", setting.GetOptionLabelLocaleID(nameof(Setting.IntervalAlarmSound)) },
+                { "@desc.intervalalarmsound", setting.GetOptionDescLocaleID(nameof(Setting.IntervalAlarmSound)) },
+                { "@label.snoozealarmsound", setting.GetOptionLabelLocaleID(nameof(Setting.SnoozeAlarmSound)) },
+                { "@desc.snoozealarmsound", setting.GetOptionDescLocaleID(nameof(Setting.SnoozeAlarmSound)) },
+                { "@label.previewintervalalarm", setting.GetOptionLabelLocaleID(nameof(Setting.PreviewIntervalAlarm)) },
+                { "@desc.previewintervalalarm", setting.GetOptionDescLocaleID(nameof(Setting.PreviewIntervalAlarm)) },
+                { "@label.previewsnoozealarm", setting.GetOptionLabelLocaleID(nameof(Setting.PreviewSnoozeAlarm)) },
+                { "@desc.previewsnoozealarm", setting.GetOptionDescLocaleID(nameof(Setting.PreviewSnoozeAlarm)) },
+                { "@label.stopintervalalarmpreview", setting.GetOptionLabelLocaleID(nameof(Setting.StopIntervalAlarmPreview)) },
+                { "@desc.stopintervalalarmpreview", setting.GetOptionDescLocaleID(nameof(Setting.StopIntervalAlarmPreview)) },
+                { "@label.stopsnoozealarmpreview", setting.GetOptionLabelLocaleID(nameof(Setting.StopSnoozeAlarmPreview)) },
+                { "@desc.stopsnoozealarmpreview", setting.GetOptionDescLocaleID(nameof(Setting.StopSnoozeAlarmPreview)) },
+                { "@label.resetmaintab", setting.GetOptionLabelLocaleID(nameof(Setting.ResetMainTab)) },
+                { "@desc.resetmaintab", setting.GetOptionDescLocaleID(nameof(Setting.ResetMainTab)) },
+                { "@label.resetkeybindingstab", setting.GetOptionLabelLocaleID(nameof(Setting.ResetKeybindingsTab)) },
+                { "@desc.resetkeybindingstab", setting.GetOptionDescLocaleID(nameof(Setting.ResetKeybindingsTab)) },
+                { "@label.resetsoundstab", setting.GetOptionLabelLocaleID(nameof(Setting.ResetSoundsTab)) },
+                { "@desc.resetsoundstab", setting.GetOptionDescLocaleID(nameof(Setting.ResetSoundsTab)) },
+                { "@enum.alarmsound.none", setting.GetEnumValueLocaleID(Setting.AlarmSound.None) },
+                { "@enum.alarmsound.digitalpulse", setting.GetEnumValueLocaleID(Setting.AlarmSound.DigitalPulse) },
+                { "@enum.alarmsound.doublechime", setting.GetEnumValueLocaleID(Setting.AlarmSound.DoubleChime) },
+                { "@enum.alarmsound.retroalarm", setting.GetEnumValueLocaleID(Setting.AlarmSound.RetroAlarm) },
+                { "@enum.alarmsound.urgentbeep", setting.GetEnumValueLocaleID(Setting.AlarmSound.UrgentBeep) },
             };
 
             foreach (var pair in dynamicKeys)
