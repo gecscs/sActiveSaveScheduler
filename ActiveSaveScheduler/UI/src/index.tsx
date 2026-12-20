@@ -7,10 +7,10 @@ import { preloadImages } from "cs2/utils";
 
 import { CHANNEL } from "./bindings";
 import SchedulerPanel from "./components/SchedulerPanel/SchedulerPanel";
-import icon from "./active-save-scheduler-btn.svg";
+import icon from "./active-save-scheduler-btn-icon-white.svg";
 
 // The Editor toolbar requests the same image through the ui-mods host.
-preloadImages(["coui://ui-mods/images/active-save-scheduler-btn.svg"]);
+preloadImages(["coui://ui-mods/images/active-save-scheduler-btn-icon-white.svg"]);
 
 const OPEN_KEY = "ActiveSaveScheduler.UI.OpenPanel";
 
