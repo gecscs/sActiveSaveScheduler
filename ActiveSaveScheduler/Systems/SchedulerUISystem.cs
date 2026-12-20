@@ -314,9 +314,13 @@ namespace ActiveSaveScheduler.Systems
 
             if (m_TogglePanelAction?.WasReleasedThisFrame() == true)
                 TogglePanel();
-            if (m_SaveKeyAction?.WasReleasedThisFrame() == true)
+
+            // Save and Auto-Save are Game-only: never from the Editor.
+            bool isGameMode = GameManager.instance.gameMode == GameMode.Game;
+
+            if (isGameMode && m_SaveKeyAction?.WasReleasedThisFrame() == true)
                 InvokeSaveButtonAction();
-            if (m_AutoSaveKeyAction?.WasReleasedThisFrame() == true)
+            if (isGameMode && m_AutoSaveKeyAction?.WasReleasedThisFrame() == true)
                 SaveNow();
             if (m_SnoozeKeyAction?.WasReleasedThisFrame() == true)
                 SnoozeAlert();

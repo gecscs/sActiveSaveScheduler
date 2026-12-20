@@ -24,6 +24,18 @@ namespace ActiveSaveScheduler.Systems
         private Setting m_Setting;
         private bool m_IsActive;
         private bool m_IsEditorMode;
+
+        // True only between a completed Game/Editor load and the next load.
+        // The timer only runs while this is true (never in the main menu).
+        private bool m_IsPlayableMode;
+
+        // True while this mod keeps vanilla autosave switched off on behalf
+        // of the alerts. It mirrors the alerts state, whether or not the
+        // timer is running, so the switching also works from the main menu.
+        private bool m_VanillaHeld;
+
+        // The alerts/vanilla autosave check that runs once per launch.
+        private bool m_LaunchValidated;
         private SchedulerEditorTool m_EditorTool;
 
         private bool m_IsChangingVanillaAutoSave;
@@ -66,8 +78,16 @@ namespace ActiveSaveScheduler.Systems
 
         protected override void OnGamePreload(Purpose purpose, GameMode mode)
         {
+            EnsureLaunchValidated();
+
+            // Leaving the Editor: it never touches vanilla autosave, so alerts
+            // turned on there can clash with vanilla autosave. Vanilla wins.
+            if (m_IsEditorMode && mode != GameMode.Editor)
+                ResolveAlertsAfterEditor();
+
             UnregisterEditorTool();
 
+            m_IsPlayableMode = false;
             m_IsEditorMode = mode == GameMode.Editor;
             StopScheduler();
 
@@ -78,50 +98,82 @@ namespace ActiveSaveScheduler.Systems
         protected override void OnGameLoadingComplete(Purpose purpose, GameMode mode)
         {
             m_IsEditorMode = mode == GameMode.Editor;
+            m_IsPlayableMode = mode.IsGameOrEditor();
 
-            if (!mode.IsGameOrEditor())
-            {
+            // Normally already done at launch. Loading a save never changes
+            // the alerts / vanilla autosave state: it only starts the timer.
+            EnsureLaunchValidated();
+
+            // Applies the alerts state in every mode except the Editor,
+            // including the main menu. The timer only starts in Game/Editor.
+            ApplyAlertsState();
+
+            if (!m_IsPlayableMode)
                 StopScheduler();
-                return;
-            }
+        }
 
-            // In Editor, ActiveSaveScheduler is reminder-only. Do not change
-            // vanilla autosave settings or enter the game's save pipeline.
-            if (m_IsEditorMode)
-            {
-                if (m_Setting.RestoreAlertsState && m_Setting.AlertsEnabled)
-                    ActivateAlerts(false);
-                else
-                    StopScheduler();
-
+        /// <summary>
+        /// Called when leaving the Editor. If alerts are on while vanilla
+        /// autosave is also on, vanilla autosave wins and alerts turn off.
+        /// The stored vanilla state is not changed.
+        /// </summary>
+        private void ResolveAlertsAfterEditor()
+        {
+            if (m_Setting == null ||
+                !m_Setting.AlertsEnabled ||
+                !SharedSettings.instance.general.autoSave)
                 return;
-            }
+
+            m_VanillaHeld = false;
+            m_Setting.AlertsEnabled = false;
+            ApplySettingsWithoutHandlingCallback();
+            StopScheduler();
+        }
+
+        /// <summary>
+        /// Runs once per launch, before anything else uses the alerts state.
+        /// Alerts and vanilla autosave are never both active; both may be off.
+        ///
+        /// VanillaAutoSaveWasEnabled is "the vanilla autosave state the user
+        /// wants". It is recorded here (on or off) and afterwards changes only
+        /// when the user changes vanilla autosave in the options. Turning the
+        /// alerts on or off never changes it.
+        /// </summary>
+        private void EnsureLaunchValidated()
+        {
+            if (m_LaunchValidated || m_Setting == null)
+                return;
+
+            m_LaunchValidated = true;
 
             GeneralSettings general = SharedSettings.instance.general;
 
-            // Vanilla autosave takes precedence whenever both systems
-            // are configured as active when the game finishes loading.
-            // This check must not depend on RestoreAlertsState.
-            if (general.autoSave && m_Setting.AlertsEnabled)
-            {
-                m_Setting.AlertsEnabled = false;
-                m_Setting.VanillaAutoSaveWasEnabled = false;
+            // Alerts saved as on with vanilla autosave off means the previous
+            // session left this mod holding vanilla autosave off: the stored
+            // state is still the user's real choice and must be kept. In every
+            // other case the current vanilla autosave state is the user's.
+            bool previousSessionHeldVanilla =
+                m_Setting.AlertsEnabled && !general.autoSave;
 
-                ApplySettingsWithoutHandlingCallback();
-                StopScheduler();
-                return;
+            if (!previousSessionHeldVanilla)
+                m_Setting.VanillaAutoSaveWasEnabled = general.autoSave;
+
+            if (!m_Setting.RestoreAlertsState)
+            {
+                // The saved alerts state is not restored: alerts default to
+                // on, unless vanilla autosave is on, in which case it wins.
+                m_Setting.AlertsEnabled = !general.autoSave;
             }
 
-            if (m_Setting.RestoreAlertsState && m_Setting.AlertsEnabled)
-            {
-                // Vanilla autosave is already known to be disabled here.
-                // Keep the saved vanilla preference from the previous session.
-                ActivateAlerts(false);
-                return;
-            }
+            // Otherwise the saved alerts state persists as it is.
+            m_VanillaHeld = m_Setting.AlertsEnabled;
 
-            RestoreVanillaAutoSave();
-            StopScheduler();
+            ApplySettingsWithoutHandlingCallback();
+
+            // Alerts on: vanilla autosave must be off (its state is already
+            // stored above, so it comes back when the alerts are turned off).
+            if (m_VanillaHeld && general.autoSave)
+                SetVanillaAutoSave(false);
         }
 
         private void RegisterEditorTool()
@@ -199,6 +251,8 @@ namespace ActiveSaveScheduler.Systems
 
         protected override void OnUpdate()
         {
+            EnsureLaunchValidated();
+
             if (!m_IsActive ||
                 m_Scheduler == null ||
                 !GameManager.instance.gameMode.IsGameOrEditor())
@@ -382,44 +436,58 @@ namespace ActiveSaveScheduler.Systems
 
         private void SynchronizeAlertsState()
         {
+            ApplyAlertsState();
+        }
+
+        /// <summary>
+        /// Applies the AlertsEnabled setting. The vanilla autosave switching
+        /// happens in every non-Editor mode, including the main menu. The
+        /// timer only starts or stops in Game/Editor.
+        /// </summary>
+        private void ApplyAlertsState()
+        {
             if (m_Setting == null)
                 return;
 
-            if (m_Setting.AlertsEnabled && !m_IsActive)
-            {
-                ActivateAlerts(!m_IsEditorMode);
-            }
-            else if (!m_Setting.AlertsEnabled && m_IsActive)
-            {
-                DeactivateAlerts(!m_IsEditorMode);
-            }
+            bool alertsWanted = m_Setting.AlertsEnabled;
+
+            SynchronizeVanillaAutoSave(alertsWanted);
+
+            if (!m_IsPlayableMode)
+                return;
+
+            if (alertsWanted && !m_IsActive)
+                ConfigureAndRestart();
+            else if (!alertsWanted && m_IsActive)
+                StopScheduler();
         }
 
-        private void ActivateAlerts(bool captureVanillaState)
+        private void SynchronizeVanillaAutoSave(bool alertsWanted)
         {
-            if (m_IsActive || m_Setting == null)
+            // The Editor is reminder-only and never touches vanilla autosave.
+            if (m_IsEditorMode)
                 return;
 
             GeneralSettings general = SharedSettings.instance.general;
 
-            if (captureVanillaState && !m_IsEditorMode)
+            // Turning alerts on or off never changes the stored vanilla state
+            // (VanillaAutoSaveWasEnabled); it only holds or reinstates it.
+            if (alertsWanted)
             {
-                m_Setting.VanillaAutoSaveWasEnabled = general.autoSave;
-                ApplySettingsWithoutHandlingCallback();
+                m_VanillaHeld = true;
+
+                if (general.autoSave)
+                    SetVanillaAutoSave(false);
             }
+            else if (m_VanillaHeld)
+            {
+                m_VanillaHeld = false;
 
-            if (!m_IsEditorMode && general.autoSave)
-                SetVanillaAutoSave(false);
+                bool storedState = m_Setting.VanillaAutoSaveWasEnabled;
 
-            ConfigureAndRestart();
-        }
-
-        private void DeactivateAlerts(bool restoreVanillaAutoSave)
-        {
-            StopScheduler();
-
-            if (restoreVanillaAutoSave)
-                RestoreVanillaAutoSave();
+                if (general.autoSave != storedState)
+                    SetVanillaAutoSave(storedState);
+            }
         }
 
         private void StopScheduler()
@@ -428,21 +496,6 @@ namespace ActiveSaveScheduler.Systems
             m_CurrentSnapshot = null;
             m_NextAutoSaveAttemptAt = TimeSpan.Zero;
             PublishActiveState(false);
-        }
-
-        private void RestoreVanillaAutoSave()
-        {
-            if (m_Setting == null)
-                return;
-
-            GeneralSettings general = SharedSettings.instance.general;
-            bool previousState = m_Setting.VanillaAutoSaveWasEnabled;
-
-            m_Setting.VanillaAutoSaveWasEnabled = false;
-            ApplySettingsWithoutHandlingCallback();
-
-            if (general.autoSave != previousState)
-                SetVanillaAutoSave(previousState);
         }
 
         private void SetVanillaAutoSave(bool enabled)
@@ -467,19 +520,41 @@ namespace ActiveSaveScheduler.Systems
 
         private void OnVanillaSettingsApplied(Game.Settings.Setting setting)
         {
-            if (m_IsEditorMode || m_IsChangingVanillaAutoSave || !m_IsActive)
-                return;
+            EnsureLaunchValidated();
 
             GeneralSettings general = SharedSettings.instance.general;
 
-            if (setting != general || !general.autoSave)
+            if (m_Setting == null ||
+                setting != general ||
+                m_IsChangingVanillaAutoSave)
                 return;
 
-            m_Setting.AlertsEnabled = false;
-            m_Setting.VanillaAutoSaveWasEnabled = false;
+            bool vanillaAutoSave = general.autoSave;
 
-            ApplySettingsWithoutHandlingCallback();
-            DeactivateAlerts(false);
+            if (m_VanillaHeld)
+            {
+                // Still off: nothing the user changed.
+                if (!vanillaAutoSave)
+                    return;
+
+                // The user turned vanilla autosave on directly: it wins, the
+                // alerts turn off, and "on" becomes the stored state.
+                m_VanillaHeld = false;
+                m_Setting.AlertsEnabled = false;
+                m_Setting.VanillaAutoSaveWasEnabled = true;
+
+                ApplySettingsWithoutHandlingCallback();
+                StopScheduler();
+                return;
+            }
+
+            // Alerts are not holding vanilla autosave, so whatever the user
+            // sets here (on or off) is the state to keep and reinstate.
+            if (m_Setting.VanillaAutoSaveWasEnabled != vanillaAutoSave)
+            {
+                m_Setting.VanillaAutoSaveWasEnabled = vanillaAutoSave;
+                ApplySettingsWithoutHandlingCallback();
+            }
         }
 
         private void OnGameSaveLoad(
@@ -499,6 +574,8 @@ namespace ActiveSaveScheduler.Systems
 
         private void OnSettingsApplied(Game.Settings.Setting setting)
         {
+            EnsureLaunchValidated();
+
             if (setting != m_Setting || m_IsHandlingSettingsApplied)
                 return;
 
