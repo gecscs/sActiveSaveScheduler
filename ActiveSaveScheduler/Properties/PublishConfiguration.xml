@@ -111,7 +111,6 @@ If you change the vanilla autosave setting yourself while the scheduler is activ
 - Save button action: Open Save Game dialog
 - Interval sound: Digital Pulse
 - Snooze sound: Double Chime
-- Included sounds: Digital Pulse, Double Chime, Retro Alarm, Urgent Beep
 
 **Default keybindings**
 
@@ -147,8 +146,7 @@ The mod uses the game's own saving system. It does not modify or interfere with 
 	<!--Link to the forum post where the mod can be discussed-->
 	<ForumLink Value="" />
 	<!--Version of the mod-->
-	<ModVersion Value="0.9.2
-				" />
+	<ModVersion Value="0.9.3" />
 	<!--Recommended version of the base game to use the mod-->
 	<GameVersion Value="1.7.*" />
 	<!--Dependency for the mod, can be set multiple times-->
@@ -156,7 +154,8 @@ The mod uses the game's own saving system. It does not modify or interfere with 
 	<!--Required DLC, can be set multiple times. Supported values are "Landmark Buildings", "San Fransisco Set", "Beach Properties", "Urban Promenades", "Modern Architecture"-->
 	<RequiredDLC Value="" />
 	<!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
-	<ChangeLog Value="" /># v0.9.3
+	<!--<ChangeLog Value="" />-->
+	<ChangeLog># v0.9.3
 * Improved coordination of the scheduler alerts with vanilla autosave across launch and mode changes, preserve user preferences, and restrict save shortcuts to Game mode.
 
 # v0.9.2
@@ -166,8 +165,7 @@ The mod uses the game's own saving system. It does not modify or interfere with 
 
 # v0.9.1
 * Initial release with configurable reminders, snooze, optional automatic saving, manual save controls, live timers and draggable panel.
-	<!--<ChangeLog>
-	</ChangeLog>-->
+	</ChangeLog>
 	<!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "twitter", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme", "bluesky"-->
 	<ExternalLink Type="youtube" Url="https://www.youtube.com/@Obelix-Red" />
 	<!--<ExternalLink Type="discord" Url="https://discord.com/channels/1024242828114673724/1543648594547187882" />-->
@@ -175,5 +173,5 @@ The mod uses the game's own saving system. It does not modify or interfere with 
 	<!--<ExternalLink Type="crowdin" Url="https://crowdin.com/project/layered-selection-display" />-->
 	<!--<ForumLink Value="https://forum.paradoxplaza.com/forum/threads/beta-lsd-layered-selection-display.1939905/" />-->
 	<!-- Supported values Public, Private, Unlisted -->
-	<AccessLevel Value="Private" />
+
 </Publish>
