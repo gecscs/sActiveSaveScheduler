@@ -4,6 +4,8 @@
   "@tool": "Active Save Scheduler",
   "ActiveSaveScheduler.UI.OpenPanel": "Otwórz Active Save Scheduler",
   "ActiveSaveScheduler.UI.ClosePanel": "Zamknij",
+  "ActiveSaveScheduler.UI.MinimizePanel": "Minimalizuj",
+  "ActiveSaveScheduler.UI.MaximizePanel": "Maksymalizuj",
   "@tab.general": "Ogólne",
   "@tab.info": "Informacje",
   "@group.info": "O Active Save Scheduler",

@@ -4,6 +4,8 @@
   "@tool": "Active Save Scheduler",
   "ActiveSaveScheduler.UI.OpenPanel": "打开 Active Save Scheduler",
   "ActiveSaveScheduler.UI.ClosePanel": "关闭",
+  "ActiveSaveScheduler.UI.MinimizePanel": "最小化",
+  "ActiveSaveScheduler.UI.MaximizePanel": "最大化",
   "@tab.general": "常规",
   "@tab.info": "信息",
   "@group.info": "关于 Active Save Scheduler",

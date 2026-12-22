@@ -19,7 +19,9 @@ import {
     autoSaveButtonInProgress$,
     saveButtonInProgress$,
     editorMode$,
-    saveAction$
+    saveAction$,
+    panelMinimized$,
+    panelExpandedForAlert$
 } from "../../bindings";
 
 import { usePanelDrag } from "./usePanelDrag";
@@ -44,6 +46,12 @@ const CLOSE_PANEL_KEY = "ActiveSaveScheduler.UI.ClosePanel";
 const AUTO_SAVE_ON_KEY = "ActiveSaveScheduler.UI.VanillaAutoSaveOn";
 const AUTO_SAVE_OFF_KEY = "ActiveSaveScheduler.UI.VanillaAutoSaveOff";
 const SAVING_KEY = "ActiveSaveScheduler.UI.Saving";
+const MINIMIZE_KEY = "ActiveSaveScheduler.UI.MinimizePanel";
+const MAXIMIZE_KEY = "ActiveSaveScheduler.UI.MaximizePanel";
+
+const ON_OFF_GLYPH = "url(Media/Glyphs/OnOff.svg)";
+const MIN_GLYPH = 'url("Media/Tools/Snap Options/Min.svg")';
+const MAX_GLYPH = 'url("Media/Tools/Snap Options/Max.svg")';
 
 const formatDuration = (totalSeconds: number): string => {
     if (totalSeconds < 0) return "—";
@@ -55,6 +63,33 @@ const formatDuration = (totalSeconds: number): string => {
     return [hours, minutes, seconds]
         .map(value => value.toString().padStart(2, "0"))
         .join(":");
+};
+
+// "HH:MM:SS" as three blocks, each exactly as wide as "00" (the widest pair),
+// separated by colons. Digits keep their natural spacing and are right-aligned
+// inside their block, so the timer never changes width or moves while the
+// digits change, and the space next to every colon is the same.
+const TimerText = ({ value }: { value: string }) => {
+    const parts = value.split(":");
+
+    if (parts.length !== 3) {
+        return <span className={styles.timerText}>{value}</span>;
+    }
+
+    return (
+        <span className={styles.timerText}>
+            {parts.map((part, index) => (
+                <React.Fragment key={index}>
+                    {index > 0 && <span className={styles.timerColon}>:</span>}
+                    <span className={styles.timerBlock}>
+                        {/* Invisible "00" (the widest pair) sets the block width. */}
+                        <span className={styles.timerSizer}>00</span>
+                        <span className={styles.timerValue}>{part}</span>
+                    </span>
+                </React.Fragment>
+            ))}
+        </span>
+    );
 };
 
 const SchedulerPanel = () => {
@@ -76,13 +111,25 @@ const SchedulerPanel = () => {
     const saveButtonInProgress = useValue(saveButtonInProgress$);
     const editorMode = useValue(editorMode$);
     const saveAction = useValue(saveAction$);
+    const minimized = useValue(panelMinimized$);
+    const expandedForAlert = useValue(panelExpandedForAlert$);
 
     const {
         panelRef,
         offset,
         dragging,
-        handleDragStart
+        handleDragStart,
+        clampIntoView
     } = usePanelDrag();
+
+    // The mini panel is shown only while it is the chosen mode and no alarm
+    // is asking for the full panel.
+    const showMini = open && minimized && !expandedForAlert;
+
+    // Both panels share the same right edge: keep the result on screen.
+    React.useEffect(() => {
+        if (open) clampIntoView();
+    }, [showMini, open]);
 
     const translate = (key: string) =>
         localization.translate(key) ?? key;
@@ -119,7 +166,89 @@ const SchedulerPanel = () => {
                     </div>
                 )}
 
-                {open && (
+                {showMini && (
+                    <div
+                        ref={panelRef}
+                        className={`${styles.panel} ${styles.miniPanel} ${warningClass}`}
+                        style={{
+                            transform: `translate3d(${offset.x}px, ${offset.y}px, 0)`
+                        }}
+                    >
+                        <div className={styles.miniBody}>
+                            <Tooltip
+                                tooltip={translate(
+                                    alertsActive ? DEACTIVATE_KEY : ACTIVATE_KEY
+                                )}
+                            >
+                                <button
+                                    type="button"
+                                    className={`button_bvQ ${styles.miniButton} ${alertsActive ? styles.miniButtonOn : ""}`}
+                                    title={translate(
+                                        alertsActive ? DEACTIVATE_KEY : ACTIVATE_KEY
+                                    )}
+                                    onClick={() =>
+                                        trigger(
+                                            CHANNEL,
+                                            "SetAlertsEnabled",
+                                            !alertsActive
+                                        )
+                                    }
+                                >
+                                    <div
+                                        className={`tinted-icon_iKo icon_PhD ${styles.iconGlyph}`}
+                                        style={{ maskImage: ON_OFF_GLYPH }}
+                                    />
+                                </button>
+                            </Tooltip>
+
+                            {/* The timer is the main element and the drag handle. */}
+                            <div
+                                className={`${styles.miniTimer} ${dragging ? styles.dragging : ""}`}
+                                onMouseDown={handleDragStart}
+                            >
+                                <span
+                                    className={`${styles.elapsedValue} ${styles.miniTimerValue} ${alertsActive ? "" : styles.miniTimerIdle}`}
+                                >
+                                    <TimerText
+                                        value={formatDuration(
+                                            alertsActive ? elapsedSeconds : 0
+                                        )}
+                                    />
+                                </span>
+                            </div>
+
+                            <Tooltip tooltip={translate(MAXIMIZE_KEY)}>
+                                <button
+                                    type="button"
+                                    className={`button_bvQ ${styles.miniButton}`}
+                                    title={translate(MAXIMIZE_KEY)}
+                                    onClick={() => trigger(CHANNEL, "MaximizePanel")}
+                                >
+                                    <div
+                                        className={`tinted-icon_iKo icon_PhD ${styles.iconGlyph}`}
+                                        style={{ maskImage: MAX_GLYPH }}
+                                    />
+                                </button>
+                            </Tooltip>
+
+                            <Tooltip tooltip={translate(CLOSE_PANEL_KEY)}>
+                                <button
+                                    type="button"
+                                    className={`button_bvQ close-button_wKK ${styles.miniButton}`}
+                                    title={translate(CLOSE_PANEL_KEY)}
+                                    onClick={() => trigger(CHANNEL, "ClosePanel")}
+                                >
+                                    <div
+                                        className={`tinted-icon_iKo icon_PhD ${styles.iconGlyph}`}
+                                        style={{ maskImage: "url(Media/Glyphs/Close.svg)" }}
+                                    />
+                                </button>
+                            </Tooltip>
+                        </div>
+                    </div>
+                )}
+
+                {open && !showMini && (
                     <div
                         ref={panelRef}
                         className={`${styles.panel} ${warningClass}`}
@@ -151,6 +280,20 @@ const SchedulerPanel = () => {
                                             style={{
                                                 maskImage: "url(Media/Glyphs/Gear.svg)"
                                             }}
+                                        />
+                                    </button>
+                                </Tooltip>
+
+                                <Tooltip tooltip={translate(MINIMIZE_KEY)}>
+                                    <button
+                                        type="button"
+                                        className={`button_bvQ ${styles.iconButton}`}
+                                        title={translate(MINIMIZE_KEY)}
+                                        onClick={() => trigger(CHANNEL, "MinimizePanel")}
+                                    >
+                                        <div
+                                            className={`tinted-icon_iKo icon_PhD ${styles.iconGlyph}`}
+                                            style={{ maskImage: MIN_GLYPH }}
                                         />
                                     </button>
                                 </Tooltip>
@@ -212,50 +355,58 @@ const SchedulerPanel = () => {
                                     </Tooltip>
                                 </div>
 
-                                {alertsActive && (
-                                    <div className={styles.timerGroup}>
-                                        <Tooltip tooltip={translate(CURRENT_CYCLE_KEY)}>
-                                            <span className={styles.elapsedValue}>
-                                                {formatDuration(elapsedSeconds)}
-                                            </span>
-                                        </Tooltip>
+                                <div className={styles.timerGroup}>
+                                    <Tooltip tooltip={translate(CURRENT_CYCLE_KEY)}>
+                                        <span
+                                            className={`${styles.elapsedValue} ${alertsActive ? "" : styles.timerIdle}`}
+                                        >
+                                            <TimerText
+                                                value={formatDuration(
+                                                    alertsActive ? elapsedSeconds : 0
+                                                )}
+                                            />
+                                        </span>
+                                    </Tooltip>
 
-                                        <Tooltip
-                                            tooltip={translate(
+                                    <Tooltip
+                                        tooltip={translate(
+                                            detailsExpanded ? COLLAPSE_KEY : EXPAND_KEY
+                                        )}
+                                    >
+                                        <button
+                                            className={`button_bvQ ${styles.iconButton}`}
+                                            title={translate(
                                                 detailsExpanded ? COLLAPSE_KEY : EXPAND_KEY
                                             )}
+                                            onMouseDown={stopHeaderDrag}
+                                            onClick={() =>
+                                                setDetailsExpanded(value => !value)
+                                            }
                                         >
-                                            <button
-                                                className={`button_bvQ ${styles.iconButton}`}
-                                                title={translate(
-                                                    detailsExpanded ? COLLAPSE_KEY : EXPAND_KEY
-                                                )}
-                                                onMouseDown={stopHeaderDrag}
-                                                onClick={() =>
-                                                    setDetailsExpanded(value => !value)
-                                                }
-                                            >
-                                                <div
-                                                    className={`tinted-icon_iKo icon_PhD ${styles.arrowGlyph}`}
-                                                    style={{
-                                                        maskImage: detailsExpanded
-                                                            ? "url(Media/Glyphs/StrokeArrowUp.svg)"
-                                                            : "url(Media/Glyphs/StrokeArrowDown.svg)"
-                                                    }}
-                                                />
-                                            </button>
-                                        </Tooltip>
-                                    </div>
-                                )}
+                                            <div
+                                                className={`tinted-icon_iKo icon_PhD ${styles.arrowGlyph}`}
+                                                style={{
+                                                    maskImage: detailsExpanded
+                                                        ? "url(Media/Glyphs/StrokeArrowUp.svg)"
+                                                        : "url(Media/Glyphs/StrokeArrowDown.svg)"
+                                                }}
+                                            />
+                                        </button>
+                                    </Tooltip>
+                                </div>
                             </div>
 
-                            {alertsActive && detailsExpanded && (
+                            {detailsExpanded && (
                                 <div className={styles.details}>
                                     {!editorMode && (
                                         <div className={styles.infoRow}>
                                             <span>{translate(DEADLINE_KEY)}</span>
                                             <span className={styles.value}>
-                                                {formatDuration(timeUntilDeadlineSeconds)}
+                                                <TimerText
+                                                    value={formatDuration(
+                                                        alertsActive ? timeUntilDeadlineSeconds : 0
+                                                    )}
+                                                />
                                             </span>
                                         </div>
                                     )}
@@ -263,7 +414,11 @@ const SchedulerPanel = () => {
                                     <div className={styles.infoRow}>
                                         <span>{translate(NEXT_ALERT_KEY)}</span>
                                         <span className={styles.value}>
-                                            {formatDuration(timeUntilNextAlertSeconds)}
+                                            <TimerText
+                                                value={formatDuration(
+                                                    alertsActive ? timeUntilNextAlertSeconds : 0
+                                                )}
+                                            />
                                         </span>
                                     </div>
                                 </div>

@@ -365,7 +365,7 @@ namespace ActiveSaveScheduler.Systems
             SchedulerUISystem uiSystem =
                 world.GetExistingSystemManaged<SchedulerUISystem>();
 
-            uiSystem?.ClosePanel();
+            uiSystem?.OnAlertSnoozed();
         }
 
         private void StartSave(bool automatic)
@@ -570,6 +570,8 @@ namespace ActiveSaveScheduler.Systems
             m_Scheduler.OnSuccessfulSave(now);
             m_CurrentSnapshot = m_Scheduler.Update(now);
             m_NextAutoSaveAttemptAt = TimeSpan.Zero;
+
+            NotifyPanelSaveCompleted();
         }
 
         private void OnSettingsApplied(Game.Settings.Setting setting)
@@ -668,7 +670,17 @@ namespace ActiveSaveScheduler.Systems
             SchedulerUISystem uiSystem =
                 world.GetExistingSystemManaged<SchedulerUISystem>();
 
-            uiSystem?.OpenPanel();
+            uiSystem?.OpenPanelForAttention();
+        }
+
+        private void NotifyPanelSaveCompleted()
+        {
+            World world = World.DefaultGameObjectInjectionWorld;
+
+            if (world == null || !world.IsCreated)
+                return;
+
+            world.GetExistingSystemManaged<SchedulerUISystem>()?.OnSaveCompleted();
         }
     }
 }

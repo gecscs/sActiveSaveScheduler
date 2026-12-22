@@ -158,6 +158,43 @@ export const usePanelDrag = () => {
         };
     }, [dragging, finishDrag]);
 
+    // Keeps the panel fully on screen. Used after switching between the
+    // normal and the mini panel (they share the right edge, so the wider
+    // panel can otherwise extend past the left edge of the screen).
+    const clampIntoView = useCallback(() => {
+        const panel = panelRef.current;
+
+        if (!panel || dragRef.current) {
+            return;
+        }
+
+        const rect = panel.getBoundingClientRect();
+
+        const deltaX = rect.left < 0
+            ? -rect.left
+            : rect.right > window.innerWidth
+                ? window.innerWidth - rect.right
+                : 0;
+
+        const deltaY = rect.top < 0
+            ? -rect.top
+            : rect.bottom > window.innerHeight
+                ? window.innerHeight - rect.bottom
+                : 0;
+
+        if (deltaX === 0 && deltaY === 0) {
+            return;
+        }
+
+        const next = {
+            x: Math.round(offset.x + deltaX),
+            y: Math.round(offset.y + deltaY)
+        };
+
+        setOffset(next);
+        trigger(CHANNEL, "SetPanelPosition", next.x, next.y);
+    }, [offset]);
+
     const handleDragStart = useCallback(
         (event: React.MouseEvent<HTMLDivElement>) => {
             if (event.button !== 0) {
@@ -197,6 +234,7 @@ export const usePanelDrag = () => {
         panelRef,
         offset,
         dragging,
-        handleDragStart
+        handleDragStart,
+        clampIntoView
     };
 };

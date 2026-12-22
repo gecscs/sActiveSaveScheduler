@@ -8,6 +8,12 @@ export const panelPositionX$ = bindValue<number>(CHANNEL, "PanelPositionX", 0);
 export const panelPositionY$ = bindValue<number>(CHANNEL, "PanelPositionY", 0);
 export const panelPositionSet$ = bindValue<boolean>(CHANNEL, "PanelPositionSet", false);
 
+// Minimized (mini) panel: the preferred mode, and a temporary override that
+// shows the full panel while an alarm needs attention.
+export const panelMinimized$ = bindValue<boolean>(CHANNEL, "PanelMinimized", false);
+export const panelExpandedForAlert$ =
+    bindValue<boolean>(CHANNEL, "PanelExpandedForAlert", false);
+
 export const alertsActive$ = bindValue<boolean>(CHANNEL, "AlertsActive", false);
 export const autoSaveActive$ = bindValue<boolean>(CHANNEL, "AutoSaveActive", false);
 export const saveInProgress$ = bindValue<boolean>(CHANNEL, "SaveInProgress", false);

@@ -26,6 +26,12 @@ namespace ActiveSaveScheduler.Systems
             get { return GameMode.GameOrEditor; }
         }
         private ValueBinding<bool> m_PanelOpenBinding;
+        private ValueBinding<bool> m_PanelMinimizedBinding;
+        private ValueBinding<bool> m_PanelExpandedForAlertBinding;
+
+        // True when an alarm replaced the visible mini panel with the full
+        // panel, so the mini panel is brought back after a snooze or a save.
+        private bool m_ReturnToMini;
         private ValueBinding<int> m_PositionXBinding;
         private ValueBinding<int> m_PositionYBinding;
         private ValueBinding<bool> m_PositionSetBinding;
@@ -81,6 +87,8 @@ namespace ActiveSaveScheduler.Systems
             }
 
             m_PanelOpenBinding = AddValueBinding("PanelOpen", false);
+            m_PanelMinimizedBinding = AddValueBinding("PanelMinimized", setting.PanelMinimized);
+            m_PanelExpandedForAlertBinding = AddValueBinding("PanelExpandedForAlert", false);
             m_PositionXBinding = AddValueBinding("PanelPositionX", setting.PanelPositionX);
             m_PositionYBinding = AddValueBinding("PanelPositionY", setting.PanelPositionY);
             m_PositionSetBinding = AddValueBinding("PanelPositionSet", setting.PanelPositionSet);
@@ -129,6 +137,8 @@ namespace ActiveSaveScheduler.Systems
 
             AddBinding(new TriggerBinding(Mod.ModId, "TogglePanel", TogglePanel));
             AddBinding(new TriggerBinding(Mod.ModId, "ClosePanel", ClosePanel));
+            AddBinding(new TriggerBinding(Mod.ModId, "MinimizePanel", () => SetPanelMinimized(true)));
+            AddBinding(new TriggerBinding(Mod.ModId, "MaximizePanel", () => SetPanelMinimized(false)));
             AddBinding(new TriggerBinding<bool>(Mod.ModId, "SetAlertsEnabled", SetAlertsEnabled));
             AddBinding(new TriggerBinding<int, int>(Mod.ModId, "SetPanelPosition", SetPanelPosition));
 
@@ -383,6 +393,8 @@ namespace ActiveSaveScheduler.Systems
 
         public void ClosePanel()
         {
+            m_ReturnToMini = false;
+            UpdateBinding(m_PanelExpandedForAlertBinding, false);
             UpdateBinding(m_PanelOpenBinding, false);
 
             if (GameManager.instance.gameMode != GameMode.Editor)
@@ -406,6 +418,84 @@ namespace ActiveSaveScheduler.Systems
         public void SetPanelOpenFromEditorTool(bool open)
         {
             UpdateBinding(m_PanelOpenBinding, open);
+
+            if (!open)
+            {
+                m_ReturnToMini = false;
+                UpdateBinding(m_PanelExpandedForAlertBinding, false);
+            }
+        }
+
+        /// <summary>
+        /// Switches between the normal and the minimized panel. This is the
+        /// user's choice: it persists and cancels any pending return to mini.
+        /// </summary>
+        private void SetPanelMinimized(bool minimized)
+        {
+            m_ReturnToMini = false;
+            UpdateBinding(m_PanelExpandedForAlertBinding, false);
+            UpdateBinding(m_PanelMinimizedBinding, minimized);
+
+            Setting setting = Mod.Settings;
+
+            if (setting == null || setting.PanelMinimized == minimized)
+                return;
+
+            setting.PanelMinimized = minimized;
+            setting.ApplyAndSave();
+        }
+
+        /// <summary>
+        /// An alarm needs attention: the full panel is shown. If the mini
+        /// panel was visible, it returns after a snooze or a successful save.
+        /// If the panel was closed, the existing behaviour applies (Snooze
+        /// closes it, Save keeps it).
+        /// </summary>
+        public void OpenPanelForAttention()
+        {
+            bool panelOpen = m_PanelOpenBinding.value;
+            bool miniVisible =
+                panelOpen &&
+                m_PanelMinimizedBinding.value &&
+                !m_PanelExpandedForAlertBinding.value;
+
+            if (miniVisible)
+                m_ReturnToMini = true;
+            else if (!panelOpen)
+                m_ReturnToMini = false;
+
+            if (m_PanelMinimizedBinding.value)
+                UpdateBinding(m_PanelExpandedForAlertBinding, true);
+
+            OpenPanelCore();
+        }
+
+        /// <summary>
+        /// Snooze: back to the mini panel if it was open before the alarm,
+        /// otherwise the panel closes as before.
+        /// </summary>
+        public void OnAlertSnoozed()
+        {
+            if (m_ReturnToMini)
+                ReturnToMini();
+            else
+                ClosePanel();
+        }
+
+        /// <summary>
+        /// A successful save: back to the mini panel if it was open before
+        /// the alarm, otherwise the panel stays as it is.
+        /// </summary>
+        public void OnSaveCompleted()
+        {
+            if (m_ReturnToMini)
+                ReturnToMini();
+        }
+
+        private void ReturnToMini()
+        {
+            m_ReturnToMini = false;
+            UpdateBinding(m_PanelExpandedForAlertBinding, false);
         }
 
         private void SaveNow()
@@ -813,6 +903,15 @@ namespace ActiveSaveScheduler.Systems
         }
 
         public void OpenPanel()
+        {
+            // Opened by the user: use the chosen mode (normal or mini).
+            m_ReturnToMini = false;
+            UpdateBinding(m_PanelExpandedForAlertBinding, false);
+
+            OpenPanelCore();
+        }
+
+        private void OpenPanelCore()
         {
             UpdateBinding(m_PanelOpenBinding, true);
 

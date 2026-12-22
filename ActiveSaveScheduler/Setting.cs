@@ -71,6 +71,11 @@ namespace ActiveSaveScheduler
         public int PanelPositionX { get; set; } = UnsetPanelPosition;
         public int PanelPositionY { get; set; } = UnsetPanelPosition;
 
+        // True when the panel is shown in its minimized (mini) form.
+        // Internal state: never shown in the Options UI.
+        [SettingsUIHideByCondition(typeof(Setting), nameof(HideInternalState))]
+        public bool PanelMinimized { get; set; }
+
         public bool PanelPositionSet =>
             PanelPositionX != UnsetPanelPosition &&
             PanelPositionY != UnsetPanelPosition;
@@ -352,6 +357,7 @@ namespace ActiveSaveScheduler
 
             PanelPositionX = UnsetPanelPosition;
             PanelPositionY = UnsetPanelPosition;
+            PanelMinimized = false;
         }
 
         public bool ValidateAndNormalize()

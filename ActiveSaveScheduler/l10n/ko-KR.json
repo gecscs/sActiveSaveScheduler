@@ -4,6 +4,8 @@
   "@tool": "Active Save Scheduler",
   "ActiveSaveScheduler.UI.OpenPanel": "Active Save Scheduler 열기",
   "ActiveSaveScheduler.UI.ClosePanel": "닫기",
+  "ActiveSaveScheduler.UI.MinimizePanel": "최소화",
+  "ActiveSaveScheduler.UI.MaximizePanel": "최대화",
   "@tab.general": "일반",
   "@tab.info": "정보",
   "@group.info": "Active Save Scheduler 정보",

@@ -4,6 +4,8 @@
   "@tool": "Active Save Scheduler",
   "ActiveSaveScheduler.UI.OpenPanel": "Active Save Scheduler を開く",
   "ActiveSaveScheduler.UI.ClosePanel": "閉じる",
+  "ActiveSaveScheduler.UI.MinimizePanel": "最小化",
+  "ActiveSaveScheduler.UI.MaximizePanel": "最大化",
   "@tab.general": "一般",
   "@tab.info": "情報",
   "@group.info": "Active Save Scheduler について",

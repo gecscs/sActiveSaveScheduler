@@ -453,3 +453,135 @@
     .warningLevel3 .saveButton button:hover {
         background-color: rgba(220, 75, 65, 1);
     }
+
+/* Minimized (mini) panel: [on/off] [timer = drag handle] [maximize] [close].
+   Same right edge and warning colours as the normal panel, about 60% wide. */
+.miniPanel {
+    width: 190rem;
+    min-width: 190rem;
+    max-width: 190rem;
+}
+
+.miniBody {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 4rem;
+    padding: 6rem;
+    box-sizing: border-box;
+    background-color: rgba(105, 110, 116, 0.22);
+}
+
+/* Square buttons with rounded corners. */
+.miniButton {
+    display: flex;
+    flex: 0 0 26rem;
+    align-items: center;
+    justify-content: center;
+    width: 26rem;
+    min-width: 26rem;
+    max-width: 26rem;
+    height: 26rem;
+    min-height: 26rem;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+    border: 1rem solid rgba(190, 195, 200, 0.22);
+    border-radius: 5rem;
+    background-color: rgba(255, 255, 255, 0.055);
+    box-shadow: none;
+    color: var(--normalTextColor);
+}
+
+    .miniButton:hover {
+        background-color: rgba(255, 255, 255, 0.11);
+    }
+
+    .miniButton:focus-visible {
+        outline: 1rem solid rgba(255, 255, 255, 0.45);
+        outline-offset: -1rem;
+    }
+
+/* Alerts on. */
+.miniButtonOn {
+    border-color: rgba(120, 200, 140, 0.75);
+    background-color: rgba(90, 170, 115, 0.28);
+}
+
+    .miniButtonOn:hover {
+        background-color: rgba(90, 170, 115, 0.4);
+    }
+
+.miniTimer {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 26rem;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    user-select: none;
+}
+
+    .miniTimer.dragging {
+        cursor: grabbing;
+    }
+
+.miniTimerValue {
+    font-size: var(--fontSizeM);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* Timers: three blocks (hours, minutes, seconds), each exactly as wide as
+   "00", the widest pair. An invisible "00" gives the block its width using
+   the real font; the actual digits are pinned to the block's right edge with
+   their natural spacing. The colons keep their natural width. */
+.timerText {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: baseline;
+    white-space: nowrap;
+}
+
+.timerBlock {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: baseline;
+}
+
+.timerSizer {
+    visibility: hidden;
+}
+
+.timerValue {
+    position: absolute;
+    top: 0;
+    right: 0;
+}
+
+.timerColon {
+    display: block;
+    flex: 0 0 auto;
+}
+
+/* Dimmed timers while alerts are off (they show 00:00:00). */
+.timerIdle,
+.miniTimerIdle {
+    opacity: 0.45;
+}
+
+.warningLevel1 .miniBody {
+    background-color: rgba(125, 103, 55, 0.25);
+}
+
+.warningLevel2 .miniBody {
+    background-color: rgba(135, 75, 35, 0.3);
+}
+
+.warningLevel3 .miniBody {
+    background-color: rgba(125, 48, 45, 0.34);
+}
