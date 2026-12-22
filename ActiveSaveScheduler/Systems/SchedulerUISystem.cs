@@ -446,10 +446,8 @@ namespace ActiveSaveScheduler.Systems
         }
 
         /// <summary>
-        /// An alarm needs attention: the full panel is shown. If the mini
-        /// panel was visible, it returns after a snooze or a successful save.
-        /// If the panel was closed, the existing behaviour applies (Snooze
-        /// closes it, Save keeps it).
+        /// An alarm keeps an already-visible mini panel in place. Otherwise,
+        /// the full panel is shown as before.
         /// </summary>
         public void OpenPanelForAttention()
         {
@@ -460,8 +458,12 @@ namespace ActiveSaveScheduler.Systems
                 !m_PanelExpandedForAlertBinding.value;
 
             if (miniVisible)
+            {
                 m_ReturnToMini = true;
-            else if (!panelOpen)
+                return;
+            }
+
+            if (!panelOpen)
                 m_ReturnToMini = false;
 
             if (m_PanelMinimizedBinding.value)
@@ -471,12 +473,16 @@ namespace ActiveSaveScheduler.Systems
         }
 
         /// <summary>
-        /// Snooze: back to the mini panel if it was open before the alarm,
-        /// otherwise the panel closes as before.
+        /// Snooze returns to an existing mini panel; otherwise the panel closes.
         /// </summary>
         public void OnAlertSnoozed()
         {
-            if (m_ReturnToMini)
+            bool miniVisible =
+                m_PanelOpenBinding.value &&
+                m_PanelMinimizedBinding.value &&
+                !m_PanelExpandedForAlertBinding.value;
+
+            if (m_ReturnToMini || miniVisible)
                 ReturnToMini();
             else
                 ClosePanel();

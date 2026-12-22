@@ -4,6 +4,7 @@ import { trigger, useValue } from "cs2/api";
 import { useLocalization } from "cs2/l10n";
 import { Portal, Button, Tooltip } from "cs2/ui";
 import SchedulerSettings from "./SchedulerSettings";
+import autoSaveGlyph from "./AutoSave.svg";
 
 import {
     CHANNEL,
@@ -50,6 +51,8 @@ const MINIMIZE_KEY = "ActiveSaveScheduler.UI.MinimizePanel";
 const MAXIMIZE_KEY = "ActiveSaveScheduler.UI.MaximizePanel";
 
 const ON_OFF_GLYPH = "url(Media/Glyphs/OnOff.svg)";
+const SAVE_GLYPH = "url(Media/Glyphs/Save.svg)";
+const AUTO_SAVE_GLYPH = `url(${autoSaveGlyph})`;
 const MIN_GLYPH = 'url("Media/Tools/Snap Options/Min.svg")';
 const MAX_GLYPH = 'url("Media/Tools/Snap Options/Max.svg")';
 
@@ -97,6 +100,7 @@ const SchedulerPanel = () => {
 
     const [detailsExpanded, setDetailsExpanded] = React.useState(false);
     const [settingsExpanded, setSettingsExpanded] = React.useState(false);
+    const [miniControlsHovered, setMiniControlsHovered] = React.useState(false);
 
     const open = useValue(panelOpen$);
     const alertsActive = useValue(alertsActive$);
@@ -122,14 +126,14 @@ const SchedulerPanel = () => {
         clampIntoView
     } = usePanelDrag();
 
-    // The mini panel is shown only while it is the chosen mode and no alarm
-    // is asking for the full panel.
     const showMini = open && minimized && !expandedForAlert;
+    const miniPanelExpanded =
+        !editorMode && (miniControlsHovered || canSnooze);
 
     // Both panels share the same right edge: keep the result on screen.
     React.useEffect(() => {
         if (open) clampIntoView();
-    }, [showMini, open]);
+    }, [showMini, miniPanelExpanded, open]);
 
     const translate = (key: string) =>
         localization.translate(key) ?? key;
@@ -169,53 +173,118 @@ const SchedulerPanel = () => {
                 {showMini && (
                     <div
                         ref={panelRef}
-                        className={`${styles.panel} ${styles.miniPanel} ${warningClass}`}
+                        className={`${styles.panel} ${styles.miniPanel} ${miniPanelExpanded ? styles.miniPanelExpanded : ""} ${warningClass}`}
                         style={{
                             transform: `translate3d(${offset.x}px, ${offset.y}px, 0)`
                         }}
                     >
                         <div className={styles.miniBody}>
-                            <Tooltip
-                                tooltip={translate(
-                                    alertsActive ? DEACTIVATE_KEY : ACTIVATE_KEY
-                                )}
+                            <div
+                                className={styles.miniControlArea}
+                                onMouseEnter={() => setMiniControlsHovered(true)}
+                                onMouseLeave={() => setMiniControlsHovered(false)}
                             >
-                                <button
-                                    type="button"
-                                    className={`button_bvQ ${styles.miniButton} ${alertsActive ? styles.miniButtonOn : ""}`}
-                                    title={translate(
+                                <div className={styles.miniActionButtons}>
+                                    {!editorMode && (
+                                        <>
+                                            <Tooltip tooltip={translate(SAVE_KEY)}>
+                                                <button
+                                                    type="button"
+                                                    className={`button_bvQ ${styles.miniButton}`}
+                                                    title={translate(SAVE_KEY)}
+                                                    onClick={() =>
+                                                        trigger(
+                                                            CHANNEL,
+                                                            saveAction === 0
+                                                                ? "DirectSave"
+                                                                : "OpenSaveGameDialog"
+                                                        )
+                                                    }
+                                                >
+                                                    <div
+                                                        className={`tinted-icon_iKo icon_PhD ${styles.iconGlyph}`}
+                                                        style={{ maskImage: SAVE_GLYPH }}
+                                                    />
+                                                </button>
+                                            </Tooltip>
+                                            <Tooltip tooltip={translate(AUTOSAVE_KEY)}>
+                                                <button
+                                                    type="button"
+                                                    className={`button_bvQ ${styles.miniButton}`}
+                                                    title={translate(AUTOSAVE_KEY)}
+                                                    onClick={() => trigger(CHANNEL, "SaveNow")}
+                                                >
+                                                    <div
+                                                        className={`tinted-icon_iKo icon_PhD ${styles.iconGlyph}`}
+                                                        style={{ maskImage: AUTO_SAVE_GLYPH }}
+                                                    />
+                                                </button>
+                                            </Tooltip>
+                                        </>
+                                    )}
+                                </div>
+                                <Tooltip
+                                    tooltip={translate(
                                         alertsActive ? DEACTIVATE_KEY : ACTIVATE_KEY
                                     )}
-                                    onClick={() =>
-                                        trigger(
-                                            CHANNEL,
-                                            "SetAlertsEnabled",
-                                            !alertsActive
-                                        )
-                                    }
                                 >
-                                    <div
-                                        className={`tinted-icon_iKo icon_PhD ${styles.iconGlyph}`}
-                                        style={{ maskImage: ON_OFF_GLYPH }}
-                                    />
-                                </button>
-                            </Tooltip>
-
-                            {/* The timer is the main element and the drag handle. */}
-                            <div
-                                className={`${styles.miniTimer} ${dragging ? styles.dragging : ""}`}
-                                onMouseDown={handleDragStart}
-                            >
-                                <span
-                                    className={`${styles.elapsedValue} ${styles.miniTimerValue} ${alertsActive ? "" : styles.miniTimerIdle}`}
-                                >
-                                    <TimerText
-                                        value={formatDuration(
-                                            alertsActive ? elapsedSeconds : 0
+                                    <button
+                                        type="button"
+                                        className={`button_bvQ ${styles.miniButton} ${alertsActive ? styles.miniButtonOn : ""}`}
+                                        title={translate(
+                                            alertsActive ? DEACTIVATE_KEY : ACTIVATE_KEY
                                         )}
-                                    />
-                                </span>
+                                        onClick={() =>
+                                            trigger(
+                                                CHANNEL,
+                                                "SetAlertsEnabled",
+                                                !alertsActive
+                                            )
+                                        }
+                                    >
+                                        <div
+                                            className={`tinted-icon_iKo icon_PhD ${styles.iconGlyph}`}
+                                            style={{ maskImage: ON_OFF_GLYPH }}
+                                        />
+                                    </button>
+                                </Tooltip>
                             </div>
+
+                            <Tooltip
+                                tooltip={translate(
+                                    canSnooze ? SNOOZE_KEY : CURRENT_CYCLE_KEY
+                                )}
+                            >
+                                <div
+                                    className={`${styles.miniTimer} ${canSnooze ? styles.miniTimerSnooze : ""} ${dragging ? styles.dragging : ""}`}
+                                    onMouseDown={canSnooze
+                                        ? event => event.stopPropagation()
+                                        : handleDragStart}
+                                    onClick={canSnooze
+                                        ? () => trigger(CHANNEL, "SnoozeAlert")
+                                        : undefined}
+                                    onKeyDown={event => {
+                                        if (canSnooze &&
+                                            (event.key === "Enter" || event.key === " ")) {
+                                            event.preventDefault();
+                                            trigger(CHANNEL, "SnoozeAlert");
+                                        }
+                                    }}
+                                    role={canSnooze ? "button" : undefined}
+                                    tabIndex={canSnooze ? 0 : undefined}
+                                    aria-label={canSnooze ? translate(SNOOZE_KEY) : undefined}
+                                >
+                                    <span
+                                        className={`${styles.elapsedValue} ${styles.miniTimerValue} ${alertsActive ? "" : styles.miniTimerIdle}`}
+                                    >
+                                        <TimerText
+                                            value={formatDuration(
+                                                alertsActive ? elapsedSeconds : 0
+                                            )}
+                                        />
+                                    </span>
+                                </div>
+                            </Tooltip>
 
                             <Tooltip tooltip={translate(MAXIMIZE_KEY)}>
                                 <button

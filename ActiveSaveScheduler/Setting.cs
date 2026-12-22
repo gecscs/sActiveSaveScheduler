@@ -145,14 +145,17 @@ namespace ActiveSaveScheduler
             }
         }
 
-        [SettingsUISlider(min = 3, max = 12, step = 1, scalarMultiplier = 1)]
+        [SettingsUISlider(min = 1, max = 12, step = 1, scalarMultiplier = 1)]
         [SettingsUISection(kSection, kTimingGroup)]
         public int AllowedIntervals
         {
             get => m_AllowedIntervals;
             set
             {
-                m_AllowedIntervals = Clamp(value, 3, 12);
+                m_AllowedIntervals = Clamp(value, 1, 12);
+
+                if (m_AllowedIntervals < 3)
+                    return;
 
                 if (m_WarningLevel2Interval >= m_AllowedIntervals)
                     m_WarningLevel2Interval = m_AllowedIntervals - 1;
@@ -172,7 +175,10 @@ namespace ActiveSaveScheduler
             get => m_WarningLevel2Interval;
             set
             {
-                m_WarningLevel2Interval = Clamp(value, 2, m_AllowedIntervals - 1);
+                int maximum = m_AllowedIntervals >= 3
+                    ? m_AllowedIntervals - 1
+                    : 11;
+                m_WarningLevel2Interval = Clamp(value, 2, maximum);
 
                 if (m_WarningLevel3Interval <= m_WarningLevel2Interval)
                     m_WarningLevel3Interval = m_WarningLevel2Interval + 1;
@@ -186,13 +192,13 @@ namespace ActiveSaveScheduler
             get => m_WarningLevel3Interval;
             set
             {
+                int maximum = m_AllowedIntervals >= 3
+                    ? m_AllowedIntervals
+                    : 12;
                 m_WarningLevel3Interval = Clamp(
                     value,
                     m_WarningLevel2Interval + 1,
-                    m_AllowedIntervals);
-
-                if (m_WarningLevel2Interval >= m_WarningLevel3Interval)
-                    m_WarningLevel2Interval = m_WarningLevel3Interval - 1;
+                    maximum);
             }
         }
 
@@ -384,15 +390,24 @@ namespace ActiveSaveScheduler
                 1,
                 m_AlertIntervalMinutes);
 
-            m_AllowedIntervals = Clamp(m_AllowedIntervals, 3, 12);
-            m_WarningLevel2Interval = Clamp(
-                m_WarningLevel2Interval,
-                2,
-                m_AllowedIntervals - 1);
+            m_AllowedIntervals = Clamp(m_AllowedIntervals, 1, 12);
+            m_WarningLevel2Interval = Clamp(m_WarningLevel2Interval, 2, 11);
             m_WarningLevel3Interval = Clamp(
                 m_WarningLevel3Interval,
                 m_WarningLevel2Interval + 1,
-                m_AllowedIntervals);
+                12);
+
+            if (m_AllowedIntervals >= 3)
+            {
+                if (m_WarningLevel2Interval >= m_AllowedIntervals)
+                    m_WarningLevel2Interval = m_AllowedIntervals - 1;
+
+                if (m_WarningLevel3Interval > m_AllowedIntervals)
+                    m_WarningLevel3Interval = m_AllowedIntervals;
+
+                if (m_WarningLevel3Interval <= m_WarningLevel2Interval)
+                    m_WarningLevel2Interval = m_WarningLevel3Interval - 1;
+            }
 
             bool invalidSound = false;
             if (!Enum.IsDefined(typeof(AlarmSound), IntervalAlarmSound))

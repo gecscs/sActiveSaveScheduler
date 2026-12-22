@@ -204,10 +204,23 @@ namespace ActiveSaveScheduler.Scheduling
             if (elapsedIntervals < 1)
                 return 0;
 
-            if (elapsedIntervals >= m_WarningLevel3Interval)
+            if (m_AllowedIntervals == 1)
                 return 3;
 
-            if (elapsedIntervals >= m_WarningLevel2Interval)
+            if (m_AllowedIntervals == 2)
+                return elapsedIntervals >= 2 ? 3 : 2;
+
+            int warningLevel2Interval = Math.Min(
+                m_WarningLevel2Interval,
+                m_AllowedIntervals - 1);
+            int warningLevel3Interval = Math.Min(
+                m_WarningLevel3Interval,
+                m_AllowedIntervals);
+
+            if (elapsedIntervals >= warningLevel3Interval)
+                return 3;
+
+            if (elapsedIntervals >= warningLevel2Interval)
                 return 2;
 
             return 1;

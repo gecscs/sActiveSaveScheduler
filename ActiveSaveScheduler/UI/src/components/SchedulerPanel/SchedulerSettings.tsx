@@ -119,7 +119,7 @@ const SchedulerSettings = ({ editorMode }: { editorMode: boolean }) => {
     };
 
     const changeAllowedIntervals = (delta: number) => {
-        const nextValue = Math.max(3, Math.min(12, allowedIntervalsRef.current + delta));
+        const nextValue = Math.max(1, Math.min(12, allowedIntervalsRef.current + delta));
         if (nextValue !== allowedIntervalsRef.current) {
             allowedIntervalsRef.current = nextValue;
             trigger(CHANNEL, "SetAllowedIntervals", nextValue);
