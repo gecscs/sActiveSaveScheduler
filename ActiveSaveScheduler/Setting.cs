@@ -152,53 +152,75 @@ namespace ActiveSaveScheduler
             get => m_AllowedIntervals;
             set
             {
+                int previousValue = m_AllowedIntervals;
                 m_AllowedIntervals = Clamp(value, 1, 12);
 
                 if (m_AllowedIntervals < 3)
+                {
+                    m_WarningLevel2Interval = 1;
+                    m_WarningLevel3Interval = 1;
                     return;
+                }
 
-                if (m_WarningLevel2Interval >= m_AllowedIntervals)
-                    m_WarningLevel2Interval = m_AllowedIntervals - 1;
-
-                if (m_WarningLevel3Interval > m_AllowedIntervals)
-                    m_WarningLevel3Interval = m_AllowedIntervals;
-
-                if (m_WarningLevel3Interval <= m_WarningLevel2Interval)
-                    m_WarningLevel2Interval = m_WarningLevel3Interval - 1;
+                if (m_AllowedIntervals < previousValue)
+                {
+                    m_WarningLevel3Interval = Math.Min(
+                        m_WarningLevel3Interval,
+                        m_AllowedIntervals - 1);
+                    m_WarningLevel2Interval = Math.Min(
+                        m_WarningLevel2Interval,
+                        m_WarningLevel3Interval - 1);
+                }
+                else if (m_AllowedIntervals > previousValue)
+                {
+                    int increase = m_AllowedIntervals - previousValue;
+                    m_WarningLevel3Interval = Math.Min(
+                        m_WarningLevel3Interval + increase,
+                        m_AllowedIntervals - 1);
+                    m_WarningLevel2Interval = Math.Min(
+                        m_WarningLevel2Interval + increase,
+                        m_WarningLevel3Interval - 1);
+                }
             }
         }
 
-        [SettingsUISlider(min = 2, max = 11, step = 1, scalarMultiplier = 1)]
+        [SettingsUISlider(min = 1, max = 11, step = 1, scalarMultiplier = 1)]
         [SettingsUISection(kSection, kWarningGroup)]
         public int WarningLevel2Interval
         {
             get => m_WarningLevel2Interval;
             set
             {
-                int maximum = m_AllowedIntervals >= 3
-                    ? m_AllowedIntervals - 1
-                    : 11;
-                m_WarningLevel2Interval = Clamp(value, 2, maximum);
+                if (m_AllowedIntervals < 3)
+                {
+                    m_WarningLevel2Interval = 1;
+                    return;
+                }
 
-                if (m_WarningLevel3Interval <= m_WarningLevel2Interval)
-                    m_WarningLevel3Interval = m_WarningLevel2Interval + 1;
+                m_WarningLevel2Interval = Clamp(
+                    value,
+                    1,
+                    m_WarningLevel3Interval - 1);
             }
         }
 
-        [SettingsUISlider(min = 3, max = 12, step = 1, scalarMultiplier = 1)]
+        [SettingsUISlider(min = 1, max = 12, step = 1, scalarMultiplier = 1)]
         [SettingsUISection(kSection, kWarningGroup)]
         public int WarningLevel3Interval
         {
             get => m_WarningLevel3Interval;
             set
             {
-                int maximum = m_AllowedIntervals >= 3
-                    ? m_AllowedIntervals
-                    : 12;
+                if (m_AllowedIntervals < 3)
+                {
+                    m_WarningLevel3Interval = 1;
+                    return;
+                }
+
                 m_WarningLevel3Interval = Clamp(
                     value,
                     m_WarningLevel2Interval + 1,
-                    maximum);
+                    m_AllowedIntervals - 1);
             }
         }
 
@@ -391,22 +413,22 @@ namespace ActiveSaveScheduler
                 m_AlertIntervalMinutes);
 
             m_AllowedIntervals = Clamp(m_AllowedIntervals, 1, 12);
-            m_WarningLevel2Interval = Clamp(m_WarningLevel2Interval, 2, 11);
-            m_WarningLevel3Interval = Clamp(
-                m_WarningLevel3Interval,
-                m_WarningLevel2Interval + 1,
-                12);
 
-            if (m_AllowedIntervals >= 3)
+            if (m_AllowedIntervals < 3)
             {
-                if (m_WarningLevel2Interval >= m_AllowedIntervals)
-                    m_WarningLevel2Interval = m_AllowedIntervals - 1;
-
-                if (m_WarningLevel3Interval > m_AllowedIntervals)
-                    m_WarningLevel3Interval = m_AllowedIntervals;
-
-                if (m_WarningLevel3Interval <= m_WarningLevel2Interval)
-                    m_WarningLevel2Interval = m_WarningLevel3Interval - 1;
+                m_WarningLevel2Interval = 1;
+                m_WarningLevel3Interval = 1;
+            }
+            else
+            {
+                m_WarningLevel3Interval = Clamp(
+                    m_WarningLevel3Interval,
+                    2,
+                    m_AllowedIntervals - 1);
+                m_WarningLevel2Interval = Clamp(
+                    m_WarningLevel2Interval,
+                    1,
+                    m_WarningLevel3Interval - 1);
             }
 
             bool invalidSound = false;

@@ -128,7 +128,7 @@ const SchedulerPanel = () => {
 
     const showMini = open && minimized && !expandedForAlert;
     const miniPanelExpanded =
-        !editorMode && (miniControlsHovered || canSnooze);
+        !editorMode && (canSnooze || (miniControlsHovered && !dragging));
 
     // Both panels share the same right edge: keep the result on screen.
     React.useEffect(() => {
@@ -181,7 +181,9 @@ const SchedulerPanel = () => {
                         <div className={styles.miniBody}>
                             <div
                                 className={styles.miniControlArea}
-                                onMouseEnter={() => setMiniControlsHovered(true)}
+                                onMouseEnter={() => {
+                                    if (!dragging) setMiniControlsHovered(true);
+                                }}
                                 onMouseLeave={() => setMiniControlsHovered(false)}
                             >
                                 <div className={styles.miniActionButtons}>
