@@ -480,9 +480,13 @@
 .miniControlArea {
     position: relative;
     display: flex;
-    flex: 0 0 auto;
+    flex: 0 0 86rem;
     flex-direction: row;
     align-items: center;
+    justify-content: flex-end;
+    width: 86rem;
+    min-width: 86rem;
+    margin-left: -60rem;
 }
 
 .miniActionButtons {

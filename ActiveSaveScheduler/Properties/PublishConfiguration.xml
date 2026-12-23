@@ -141,7 +141,7 @@ ChatGPT was used to help explore the game's modding API and to generate some of 
 The mod uses the game's own saving system. It does not modify or interfere with existing save files or with the saves it creates. It has been tested in large playsets, but as with any mod, compatibility with every other mod cannot be guaranteed. Please report issues through the mod's support channels.
 	</LongDescription>
 	<!--Thumbnail-->
-	<Thumbnail Value="Properties/Images/ActiveSaveScheduler_Thumbnail.png" />
+	<Thumbnail Value="/Properties/Images/ActiveSaveScheduler_Thumbnail.png" />
 	<!--Screenshot, can be set multiple times-->
 	<Screenshot Value="" />
 	<!--Tag, can be set multiple times-->
@@ -149,7 +149,7 @@ The mod uses the game's own saving system. It does not modify or interfere with 
 	<!--Link to the forum post where the mod can be discussed-->
 	<ForumLink Value="" />
 	<!--Version of the mod-->
-	<ModVersion Value="0.9.4" />
+	<ModVersion Value="0.9.5" />
 	<!--Recommended version of the base game to use the mod-->
 	<GameVersion Value="1.7.*" />
 	<!--Dependency for the mod, can be set multiple times-->
@@ -158,7 +158,10 @@ The mod uses the game's own saving system. It does not modify or interfere with 
 	<RequiredDLC Value="" />
 	<!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 	<!--<ChangeLog Value="" />-->
-	<ChangeLog># v0.9.4
+	<ChangeLog># v0.9.5
+* Correction to the erratic hover behavior of the Mini-panel's On/Off button, which now correctly reveals the Save buttons and allows the user to easily move the cursor from the button into the save buttons area.
+
+# v0.9.4
 * New Mini-panel mode, which can be toggled from the main panel for a reduced footprint on the interface. Hovering over the Mini-panel's On/Off button reveals the Save buttons and clicking on the Timer when a snooze is active will cancel it.
 * Interval limits can now be set down to 1 for increased flexibility. The warning levels adjust accordingly and when squashed the highest level persists as the one used.
 
