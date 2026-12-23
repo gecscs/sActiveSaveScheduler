@@ -141,7 +141,7 @@ ChatGPT was used to help explore the game's modding API and to generate some of 
 The mod uses the game's own saving system. It does not modify or interfere with existing save files or with the saves it creates. It has been tested in large playsets, but as with any mod, compatibility with every other mod cannot be guaranteed. Please report issues through the mod's support channels.
 	</LongDescription>
 	<!--Thumbnail-->
-	<Thumbnail Value="/Properties/Images/ActiveSaveScheduler_Thumbnail.png" />
+	<Thumbnail Value="Properties/Images/Thumbnail.png" />
 	<!--Screenshot, can be set multiple times-->
 	<Screenshot Value="" />
 	<!--Tag, can be set multiple times-->
