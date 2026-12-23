@@ -152,7 +152,6 @@ namespace ActiveSaveScheduler
             get => m_AllowedIntervals;
             set
             {
-                int previousValue = m_AllowedIntervals;
                 m_AllowedIntervals = Clamp(value, 1, 12);
 
                 if (m_AllowedIntervals < 3)
@@ -162,25 +161,9 @@ namespace ActiveSaveScheduler
                     return;
                 }
 
-                if (m_AllowedIntervals < previousValue)
-                {
-                    m_WarningLevel3Interval = Math.Min(
-                        m_WarningLevel3Interval,
-                        m_AllowedIntervals - 1);
-                    m_WarningLevel2Interval = Math.Min(
-                        m_WarningLevel2Interval,
-                        m_WarningLevel3Interval - 1);
-                }
-                else if (m_AllowedIntervals > previousValue)
-                {
-                    int increase = m_AllowedIntervals - previousValue;
-                    m_WarningLevel3Interval = Math.Min(
-                        m_WarningLevel3Interval + increase,
-                        m_AllowedIntervals - 1);
-                    m_WarningLevel2Interval = Math.Min(
-                        m_WarningLevel2Interval + increase,
-                        m_WarningLevel3Interval - 1);
-                }
+                m_WarningLevel2Interval = (m_AllowedIntervals + 2) / 3;
+                m_WarningLevel3Interval =
+                    m_AllowedIntervals - m_AllowedIntervals / 3;
             }
         }
 
