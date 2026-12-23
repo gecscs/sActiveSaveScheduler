@@ -22,6 +22,8 @@ It also works in the **Editor** as a reminder-only tool.
 - **Snooze:** dismiss a reminder temporarily without resetting or extending the save cycle.
 - **Optional automatic save:** start a save when the configured limit is reached.
 - **Manual saving from the panel:** save immediately, or open the game's native Save Game screen.
+- **Mini-Panel:** switch to a compact panel that keeps the alert timer and On/Off toggle visible. Hover over On/Off to reveal Save and AutoSave buttons.
+- **Mini-Panel alerts:** when a reminder is due, the panel stays mini with its save buttons available; click the timer to snooze. The alert actions remain until you save successfully or snooze.
 - **Non-overwriting saves:** immediate saves use the next free city-name iteration (for example *My City*, *My City 2*, *My City 3*).
 - **Live timers:** see the elapsed cycle, the time until the limit and the time until the next reminder.
 - **Draggable panel:** place it anywhere. Its position is remembered between sessions.
@@ -82,6 +84,7 @@ If you change the vanilla autosave setting yourself while the scheduler is activ
 - **Alert interval:** minutes between reminders.
 - **Snooze duration:** minutes a reminder stays dismissed.
 - **Allowed intervals:** the number of intervals before the limit is reached.
+- **Mini-Panel:** minimize the panel for a compact timer and alert toggle. Hover over On/Off to reveal Save and AutoSave; when an alert is due, click the timer to snooze.
 - **Automatic save at limit:** save automatically when the limit is reached (Game mode only).
 - **Press and hold** the plus or minus buttons to repeat changes. The repeat rate speeds up after 1.5s seconds and again after 3 seconds.
 
@@ -155,21 +158,20 @@ The mod uses the game's own saving system. It does not modify or interfere with 
 	<RequiredDLC Value="" />
 	<!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 	<!--<ChangeLog Value="" />-->
-	<ChangeLog>
-		# v0.9.4
-		* New Mini-panel mode, which can be toggled from the main panel for a reduced footprint on the interface. Hovering over the Mini-panel's On/Off button reveals the Save buttons and clicking on the Timer when a snooze is active will cancel it.
-		* Interval limits can now be set down to 1 for increased flexibility. The warning levels adjust accordingly and when squashed the highest level persists as the one used.
+	<ChangeLog># v0.9.4
+* New Mini-panel mode, which can be toggled from the main panel for a reduced footprint on the interface. Hovering over the Mini-panel's On/Off button reveals the Save buttons and clicking on the Timer when a snooze is active will cancel it.
+* Interval limits can now be set down to 1 for increased flexibility. The warning levels adjust accordingly and when squashed the highest level persists as the one used.
 
-		# v0.9.3
-		* Improved coordination of the scheduler alerts with vanilla autosave across launch and mode changes, preserve user preferences, and restrict save shortcuts to Game mode.
+# v0.9.3
+* Improved coordination of the scheduler alerts with vanilla autosave across launch and mode changes, preserve user preferences, and restrict save shortcuts to Game mode.
 
-		# v0.9.2
-		* Added keybindings and alarm sound controls.
-		* Added configurable shortcuts, alarm sound previews, and per-tab settings resets.
-		* Improved panel layouts, press-and-hold controls, and update localization
+# v0.9.2
+* Added keybindings and alarm sound controls.
+* Added configurable shortcuts, alarm sound previews, and per-tab settings resets.
+* Improved panel layouts, press-and-hold controls, and update localization
 
-		# v0.9.1
-		* Initial release with configurable reminders, snooze, optional automatic saving, manual save controls, live timers and draggable panel.
+# v0.9.1
+* Initial release with configurable reminders, snooze, optional automatic saving, manual save controls, live timers and draggable panel.
 	</ChangeLog>
 	<!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "twitter", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme", "bluesky"-->
 	<ExternalLink Type="youtube" Url="https://www.youtube.com/@Obelix-Red" />

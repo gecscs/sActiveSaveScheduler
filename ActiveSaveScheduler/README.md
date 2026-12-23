@@ -24,6 +24,8 @@ The mod also supports the game's **Editor** with a reminder-only mode.
 - **Snooze** — temporarily dismiss a reminder without resetting or extending the save cycle.
 - **Optional automatic save** — start a save when the configured interval limit is reached.
 - **Manual save control** — use the panel to create a new save immediately or open the native Save Game screen.
+- **Mini-Panel** — switch to a compact panel that keeps the alert timer and On/Off toggle visible. Hover over On/Off to reveal Save and AutoSave buttons.
+- **Mini-Panel alerts** — when a reminder is due, the panel stays mini with its save buttons available; click the timer to snooze. The alert actions remain until you save successfully or snooze.
 - **Non-overwriting Direct Save** — create a new save using the first available city-name iteration (for example, `My City`, `My City 2`, `My City 3`).
 - **Live timers** — view the elapsed cycle, time until the configured limit, and time until the next reminder.
 - **Draggable panel** — position the panel where it suits your interface; its position is remembered between sessions.
@@ -71,6 +73,7 @@ The in-game panel provides quick access to the main controls:
 - **Alert interval** — set the number of minutes between reminder intervals.
 - **Snooze duration** — set how long a reminder is dismissed.
 - **Allowed intervals** — set the interval limit used by the scheduler.
+- **Mini-Panel** — minimize the panel for a compact timer and alert toggle. Hover over On/Off to reveal Save and AutoSave; when an alert is due, click the timer to snooze.
 - **Press-and-hold steppers** — hold the plus or minus control to repeat changes; the repeat rate increases after three seconds and increases again after six seconds.
 - **Automatic save at limit** — choose whether the mod starts a save when the limit is reached (Game mode only).
 - **Save button action** — choose between **Save immediately**, which creates a new save using the next available city-name iteration without overwriting an existing save, and **Open Save Game dialog**, which opens the game's native save screen.
