@@ -155,16 +155,21 @@ The mod uses the game's own saving system. It does not modify or interfere with 
 	<RequiredDLC Value="" />
 	<!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 	<!--<ChangeLog Value="" />-->
-	<ChangeLog># v0.9.3
-* Improved coordination of the scheduler alerts with vanilla autosave across launch and mode changes, preserve user preferences, and restrict save shortcuts to Game mode.
+	<ChangeLog>
+		# v0.9.4
+		* New Mini-panel mode, which can be toggled from the main panel for a reduced footprint on the interface. Hovering over the Mini-panel's On/Off button reveals the Save buttons and clicking on the Timer when a snooze is active will cancel it.
+		* Interval limits can now be set down to 1 for increased flexibility. The warning levels adjust accordingly and when squashed the highest level persists as the one used.
 
-# v0.9.2
-* Added keybindings and alarm sound controls.
-* Added configurable shortcuts, alarm sound previews, and per-tab settings resets.
-* Improved panel layouts, press-and-hold controls, and update localization
+		# v0.9.3
+		* Improved coordination of the scheduler alerts with vanilla autosave across launch and mode changes, preserve user preferences, and restrict save shortcuts to Game mode.
 
-# v0.9.1
-* Initial release with configurable reminders, snooze, optional automatic saving, manual save controls, live timers and draggable panel.
+		# v0.9.2
+		* Added keybindings and alarm sound controls.
+		* Added configurable shortcuts, alarm sound previews, and per-tab settings resets.
+		* Improved panel layouts, press-and-hold controls, and update localization
+
+		# v0.9.1
+		* Initial release with configurable reminders, snooze, optional automatic saving, manual save controls, live timers and draggable panel.
 	</ChangeLog>
 	<!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "twitter", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme", "bluesky"-->
 	<ExternalLink Type="youtube" Url="https://www.youtube.com/@Obelix-Red" />
